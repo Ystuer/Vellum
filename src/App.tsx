@@ -1,0 +1,258 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BacklinksPanel } from './components/BacklinksPanel';
+import { GuideView } from './components/GuideView';
+import { ConfirmDeleteModal, NoteNameModal } from './components/NoteModals';
+import { QuickSwitcher } from './components/QuickSwitcher';
+import { Sidebar } from './components/Sidebar';
+import { StatusBar, type ViewKind } from './components/StatusBar';
+import { TabBar, type TabDesc } from './components/TabBar';
+import { NoteView } from './components/editor/NoteView';
+import { CharacterSheet } from './components/sheet/CharacterSheet';
+import { exampleNoteContent, exampleNotePath } from './exampleNote';
+import { useTheme } from './theme';
+import { useVault } from './useVault';
+import { flattenNotes } from './vaultTree';
+
+// Tabs are lightweight references; only the active note is held in memory
+// (useVault flushes and reloads when the active tab changes).
+type TabItem = { kind: 'demo' } | { kind: 'guide' } | { kind: 'note'; path: string };
+
+const tabId = (tab: TabItem) => (tab.kind === 'note' ? `note:${tab.path}` : tab.kind);
+
+type Modal =
+  | { kind: 'create' }
+  | { kind: 'rename'; path: string }
+  | { kind: 'delete'; path: string }
+  | null;
+
+export default function App() {
+  const { theme, toggleTheme } = useTheme();
+  const vault = useVault();
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [modal, setModal] = useState<Modal>(null);
+  const [tabs, setTabs] = useState<TabItem[]>([{ kind: 'demo' }]);
+  const [activeId, setActiveId] = useState<string | null>('demo');
+
+  const { openNote, closeNote, saveNow } = vault;
+
+  const notes = useMemo(
+    () => (vault.vault ? flattenNotes(vault.vault.tree) : []),
+    [vault.vault],
+  );
+
+  const activeTab = tabs.find((tab) => tabId(tab) === activeId) ?? null;
+
+  const activateTab = useCallback(
+    (tab: TabItem) => {
+      setActiveId(tabId(tab));
+      if (tab.kind === 'note') void openNote(tab.path);
+      else void closeNote();
+    },
+    [openNote, closeNote],
+  );
+
+  const openNoteTab = useCallback(
+    (path: string) => {
+      setTabs((prev) =>
+        prev.some((tab) => tab.kind === 'note' && tab.path === path)
+          ? prev
+          : [...prev, { kind: 'note', path }],
+      );
+      activateTab({ kind: 'note', path });
+    },
+    [activateTab],
+  );
+
+  const openAuxTab = useCallback(
+    (kind: 'demo' | 'guide') => {
+      setTabs((prev) => (prev.some((tab) => tab.kind === kind) ? prev : [...prev, { kind }]));
+      activateTab({ kind });
+    },
+    [activateTab],
+  );
+
+  const closeTab = useCallback(
+    (id: string) => {
+      const index = tabs.findIndex((tab) => tabId(tab) === id);
+      if (index === -1) return;
+      const next = tabs.filter((_, i) => i !== index);
+      setTabs(next);
+      if (activeId !== id) return;
+      const neighbor = next[Math.min(index, next.length - 1)];
+      if (neighbor) activateTab(neighbor);
+      else {
+        setActiveId(null);
+        void closeNote();
+      }
+    },
+    [tabs, activeId, activateTab, closeNote],
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        setSwitcherOpen(true);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        setModal({ kind: 'create' });
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        void saveNow();
+      } else if (e.key === 'Escape') {
+        setSwitcherOpen(false);
+        setModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [saveNow]);
+
+  const tabDescs: TabDesc[] = tabs.map((tab) => {
+    if (tab.kind === 'demo') return { id: 'demo', name: 'Kaelith Vane', color: 'blue', badge: 'example' };
+    if (tab.kind === 'guide') return { id: 'guide', name: 'Guide' };
+    const meta = notes.find((note) => note.path === tab.path);
+    return {
+      id: tabId(tab),
+      name: meta?.name ?? tab.path.replace(/\.md$/, '').split('/').pop() ?? tab.path,
+      color: meta?.color ?? 'blue',
+    };
+  });
+
+  const viewKind: ViewKind = activeTab?.kind === 'note' ? 'note' : (activeTab?.kind ?? 'none');
+
+  const renameNote = async (path: string, newPath: string) => {
+    await vault.rename(path, newPath);
+    setTabs((prev) =>
+      prev.map((tab) => (tab.kind === 'note' && tab.path === path ? { kind: 'note', path: newPath } : tab)),
+    );
+    setActiveId((id) => (id === `note:${path}` ? `note:${newPath}` : id));
+  };
+
+  const deleteNote = async (path: string) => {
+    await vault.remove(path);
+    closeTab(`note:${path}`);
+  };
+
+  const { create } = vault;
+  const exampleExists = notes.some((note) => note.path === exampleNotePath);
+  const addExampleNote = useCallback(async () => {
+    if (!exampleExists) {
+      try {
+        await create(exampleNotePath, exampleNoteContent);
+      } catch {
+        // Created moments ago elsewhere (409) or the server is down — opening
+        // the tab shows the existing note or surfaces the error in the note view.
+      }
+    }
+    openNoteTab(exampleNotePath);
+  }, [exampleExists, create, openNoteTab]);
+
+  return (
+    <div className="app">
+      <div className="app-main">
+        <Sidebar
+          vaultName={vault.vault?.name ?? 'Vault'}
+          tree={vault.vault?.tree ?? []}
+          loading={vault.vault === null && vault.vaultError === null}
+          loadError={vault.vaultError}
+          activePath={activeTab?.kind === 'note' ? activeTab.path : null}
+          onOpenNote={openNoteTab}
+          onOpenSwitcher={() => setSwitcherOpen(true)}
+          onNewNote={() => setModal({ kind: 'create' })}
+          onOpenGuide={() => openAuxTab('guide')}
+          onAddExample={() => void addExampleNote()}
+          onRenameNote={(path) => setModal({ kind: 'rename', path })}
+          onDeleteNote={(path) => setModal({ kind: 'delete', path })}
+        />
+        <main className="editor">
+          <TabBar
+            tabs={tabDescs}
+            activeId={activeId}
+            onSelect={(id) => {
+              const tab = tabs.find((t) => tabId(t) === id);
+              if (tab) activateTab(tab);
+            }}
+            onClose={closeTab}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
+          {activeTab?.kind === 'note' ? (
+            vault.open && vault.open.path === activeTab.path ? (
+              <NoteView note={vault.open} onChange={vault.edit} />
+            ) : (
+              <div className="note-loading" />
+            )
+          ) : activeTab?.kind === 'guide' ? (
+            <GuideView />
+          ) : activeTab?.kind === 'demo' ? (
+            <div className="note-scroll">
+              <div className="demo-banner">
+                <span>
+                  A design preview with mock data — the interactive sheet is where the app is
+                  headed.
+                </span>
+                <button className="ghost-btn" onClick={() => void addExampleNote()}>
+                  Add editable example note
+                </button>
+              </div>
+              <CharacterSheet />
+            </div>
+          ) : (
+            <div className="editor-empty">
+              <p>Nothing open.</p>
+              <p className="tree-empty-hint">
+                Ctrl+P jumps to a note, Ctrl+N creates one, and the book icon opens the guide.
+              </p>
+            </div>
+          )}
+          <StatusBar
+            kind={viewKind}
+            note={vault.open}
+            onReload={() => void vault.reloadNote()}
+            onOverwrite={vault.overwrite}
+          />
+        </main>
+        <BacklinksPanel
+          mode={viewKind === 'demo' ? 'demo' : viewKind === 'note' ? 'note' : 'idle'}
+        />
+      </div>
+
+      {switcherOpen && (
+        <QuickSwitcher
+          notes={notes}
+          onSelect={openNoteTab}
+          onClose={() => setSwitcherOpen(false)}
+        />
+      )}
+      {modal?.kind === 'create' && (
+        <NoteNameModal
+          title="New note"
+          submitLabel="Create"
+          initialValue=""
+          onSubmit={async (path) => {
+            await vault.create(path);
+            openNoteTab(path);
+          }}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.kind === 'rename' && (
+        <NoteNameModal
+          title="Rename note"
+          submitLabel="Rename"
+          initialValue={modal.path.replace(/\.md$/, '')}
+          onSubmit={(newPath) => renameNote(modal.path, newPath)}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.kind === 'delete' && (
+        <ConfirmDeleteModal
+          path={modal.path}
+          onConfirm={() => deleteNote(modal.path)}
+          onClose={() => setModal(null)}
+        />
+      )}
+    </div>
+  );
+}

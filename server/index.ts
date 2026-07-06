@@ -1,0 +1,136 @@
+// Thin localhost-only file server for the vault. The API is a small, explicit
+// allowlist of operations — no generic path/command endpoints (docs/PROJECT.md §9.1).
+
+import { serve } from '@hono/node-server';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
+import { Hono } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import type { NoteContent, SaveResult, VaultInfo } from '../shared/types.ts';
+import { createNote, deleteNote, listTree, readNote, renameNote, VaultError, writeNote } from './vault.ts';
+
+const PORT = 5175;
+const HOST = '127.0.0.1';
+
+// Two layers against cross-site requests from malicious webpages:
+// 1. Origin allowlist — browsers attach Origin to cross-origin requests; only
+//    localhost origins pass (any port, because Vite falls back when its
+//    default port is taken).
+// 2. A custom header the app always sends. A foreign page cannot attach it
+//    without a CORS preflight, and this server never answers preflights.
+const localOrigin = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
+const APP_HEADER = 'x-vault-app';
+
+const vaultDir = path.resolve(process.env.VAULT_DIR ?? 'vault');
+await fs.mkdir(vaultDir, { recursive: true });
+
+const app = new Hono();
+
+app.use('/api/*', async (c, next) => {
+  const origin = c.req.header('origin');
+  if (origin !== undefined && !localOrigin.test(origin)) {
+    return c.json({ error: 'Origin not allowed.' }, 403);
+  }
+  if (c.req.header(APP_HEADER) !== '1') {
+    return c.json(
+      { error: 'Missing X-Vault-App header. The vault app sends it automatically.' },
+      403,
+    );
+  }
+  await next();
+});
+
+app.onError((err, c) => {
+  if (err instanceof VaultError) {
+    return c.json({ error: err.message }, err.status as ContentfulStatusCode);
+  }
+  console.error(err);
+  return c.json({ error: 'Unexpected server error. See the server log.' }, 500);
+});
+
+// Request bodies are untrusted input; pull fields out with type checks.
+function requireString(body: Record<string, unknown>, field: string): string {
+  const value = body[field];
+  if (typeof value !== 'string') {
+    throw new VaultError(400, `Request body needs a string "${field}" field.`);
+  }
+  return value;
+}
+
+function optionalNumber(body: Record<string, unknown>, field: string): number | undefined {
+  const value = body[field];
+  if (value === undefined) return undefined;
+  if (typeof value !== 'number') {
+    throw new VaultError(400, `Request body field "${field}" must be a number.`);
+  }
+  return value;
+}
+
+function optionalString(body: Record<string, unknown>, field: string): string | undefined {
+  const value = body[field];
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string') {
+    throw new VaultError(400, `Request body field "${field}" must be a string.`);
+  }
+  return value;
+}
+
+async function jsonBody(c: { req: { json: () => Promise<unknown> } }): Promise<Record<string, unknown>> {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    throw new VaultError(400, 'Request body must be JSON.');
+  }
+  if (typeof body !== 'object' || body === null) {
+    throw new VaultError(400, 'Request body must be a JSON object.');
+  }
+  return body as Record<string, unknown>;
+}
+
+app.get('/api/vault', async (c) => {
+  const info: VaultInfo = { name: path.basename(vaultDir), tree: await listTree(vaultDir) };
+  return c.json(info);
+});
+
+app.get('/api/note', async (c) => {
+  const relPath = c.req.query('path') ?? '';
+  const note: NoteContent = await readNote(vaultDir, relPath);
+  return c.json(note);
+});
+
+app.post('/api/note', async (c) => {
+  const body = await jsonBody(c);
+  const relPath = requireString(body, 'path');
+  await createNote(vaultDir, relPath, optionalString(body, 'content') ?? '');
+  return c.json({ ok: true }, 201);
+});
+
+app.put('/api/note', async (c) => {
+  const body = await jsonBody(c);
+  const relPath = requireString(body, 'path');
+  const content = requireString(body, 'content');
+  const baseMtimeMs = optionalNumber(body, 'baseMtimeMs');
+  const result: SaveResult = await writeNote(vaultDir, relPath, content, baseMtimeMs);
+  return c.json(result);
+});
+
+app.post('/api/rename', async (c) => {
+  const body = await jsonBody(c);
+  const result = await renameNote(
+    vaultDir,
+    requireString(body, 'path'),
+    requireString(body, 'newPath'),
+  );
+  return c.json({ ok: true, ...result });
+});
+
+app.delete('/api/note', async (c) => {
+  const relPath = c.req.query('path') ?? '';
+  await deleteNote(vaultDir, relPath);
+  return c.json({ ok: true });
+});
+
+serve({ fetch: app.fetch, port: PORT, hostname: HOST }, () => {
+  console.log(`Vault server on http://${HOST}:${PORT} — vault at ${vaultDir}`);
+});

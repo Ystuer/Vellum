@@ -1,0 +1,63 @@
+import type { OpenNote } from '../useVault';
+
+export type ViewKind = 'note' | 'demo' | 'guide' | 'none';
+
+interface StatusBarProps {
+  kind: ViewKind;
+  note: OpenNote | null; // set when kind is 'note'
+  onReload: () => void;
+  onOverwrite: () => void;
+}
+
+export function StatusBar({ kind, note, onReload, onOverwrite }: StatusBarProps) {
+  if (kind === 'demo') {
+    return (
+      <div className="statusbar">
+        <span>01 Characters/Kaelith Vane.md · example data</span>
+        <span className="statusbar-spacer" />
+        <span>4 backlinks</span>
+        <span className="saved">saved</span>
+      </div>
+    );
+  }
+
+  if (kind === 'guide') {
+    return (
+      <div className="statusbar">
+        <span>Guide · built-in reference</span>
+        <span className="statusbar-spacer" />
+      </div>
+    );
+  }
+
+  if (kind === 'none' || note === null) {
+    return (
+      <div className="statusbar">
+        <span>No note open</span>
+        <span className="statusbar-spacer" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="statusbar">
+      <span>{note.path}</span>
+      <span className="statusbar-spacer" />
+      {note.saveState === 'saved' && <span className="saved">saved</span>}
+      {note.saveState === 'saving' && <span>saving…</span>}
+      {note.saveState === 'unsaved' && <span>unsaved · Ctrl+S</span>}
+      {note.saveState === 'error' && <span className="save-error">{note.saveError}</span>}
+      {note.saveState === 'conflict' && (
+        <>
+          <span className="save-error">changed on disk</span>
+          <button className="statusbar-action" onClick={onReload}>
+            reload
+          </button>
+          <button className="statusbar-action" onClick={onOverwrite}>
+            overwrite
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

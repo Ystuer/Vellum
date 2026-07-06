@@ -1,0 +1,117 @@
+import { useState, type FormEvent } from 'react';
+import { toNotePath } from '../vaultTree';
+
+interface NoteNameModalProps {
+  title: string;
+  submitLabel: string;
+  initialValue: string;
+  onSubmit: (path: string) => Promise<void>;
+  onClose: () => void;
+}
+
+/** Name dialog for creating and renaming notes. Server errors show inline. */
+export function NoteNameModal({
+  title,
+  submitLabel,
+  initialValue,
+  onSubmit,
+  onClose,
+}: NoteNameModalProps) {
+  const [value, setValue] = useState(initialValue);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const path = toNotePath(value);
+    if (path === '') {
+      setError('Enter a name for the note.');
+      return;
+    }
+    setBusy(true);
+    try {
+      await onSubmit(path);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <div className="modal-title">{title}</div>
+        <input
+          className="modal-input"
+          value={value}
+          placeholder="Note name"
+          onChange={(e) => {
+            setValue(e.target.value);
+            setError(null);
+          }}
+          ref={(el) => el?.focus()}
+        />
+        <div className="modal-hint">
+          Use / to file the note in a folder — e.g. 01 Characters/Wren Tallow
+        </div>
+        {error !== null && <div className="modal-error">{error}</div>}
+        <div className="modal-actions">
+          <button type="button" className="modal-btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="modal-btn primary" disabled={busy}>
+            {submitLabel}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+interface ConfirmDeleteModalProps {
+  path: string;
+  onConfirm: () => Promise<void>;
+  onClose: () => void;
+}
+
+export function ConfirmDeleteModal({ path, onConfirm, onClose }: ConfirmDeleteModalProps) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const confirm = async () => {
+    setBusy(true);
+    try {
+      await onConfirm();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-title">Delete note</div>
+        <p className="modal-text">
+          Delete “{path}”? The file is removed from the vault folder.
+        </p>
+        {error !== null && <div className="modal-error">{error}</div>}
+        <div className="modal-actions">
+          <button
+            type="button"
+            className="modal-btn"
+            onClick={onClose}
+            ref={(el) => el?.focus()}
+          >
+            Cancel
+          </button>
+          <button type="button" className="modal-btn danger" disabled={busy} onClick={confirm}>
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

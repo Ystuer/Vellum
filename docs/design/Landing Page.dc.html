@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0}
+*{box-sizing:border-box}
+::selection{background:rgba(122,165,216,.25)}
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#0e1116; color:#e6e9ef; font:15px/1.6 -apple-system,'Segoe UI',system-ui,sans-serif">
+
+  <!-- Nav -->
+  <nav style="max-width:1080px; margin:0 auto; display:flex; align-items:center; gap:24px; padding:20px 32px">
+    <div style="display:flex; align-items:center; gap:9px; font-weight:600; font-size:14px">
+      <div style="width:24px; height:24px; border-radius:6px; background:rgba(122,165,216,.13); color:#7aa5d8; display:grid; place-items:center; font:600 12px 'JetBrains Mono',monospace">V</div>
+      Vellum
+    </div>
+    <div style="flex:1"></div>
+    <a href="#features" style="color:#98a2b3; text-decoration:none; font-size:13.5px" style-hover="color:#e6e9ef">Features</a>
+    <a href="#local" style="color:#98a2b3; text-decoration:none; font-size:13.5px" style-hover="color:#e6e9ef">Local-first</a>
+    <a href="#" style="display:inline-flex; align-items:center; gap:7px; color:#e6e9ef; text-decoration:none; font-size:13.5px; padding:6px 14px; border:1px solid #232b38; border-radius:7px; transition:border-color 150ms" style-hover="border-color:#5d6b80">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.9.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .3.2.67.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"></path></svg>
+      GitHub
+    </a>
+  </nav>
+
+  <!-- Hero -->
+  <header style="max-width:1080px; margin:0 auto; padding:72px 32px 0; text-align:center">
+    <div style="display:inline-flex; align-items:center; gap:7px; font:500 11.5px 'JetBrains Mono',monospace; color:#98a2b3; border:1px solid #232b38; border-radius:99px; padding:4px 12px; margin-bottom:24px; white-space:nowrap">
+      <span style="width:6px; height:6px; border-radius:99px; background:#84b89a"></span>
+      Local-first · your files, your folder
+    </div>
+    <h1 style="margin:0 auto; max-width:720px; font-size:52px; line-height:1.12; letter-spacing:-0.025em; font-weight:700; text-wrap:balance">Notes for the worlds you're building</h1>
+    <p style="margin:20px auto 0; max-width:540px; font-size:17px; color:#98a2b3; text-wrap:pretty">A markdown knowledge base built for tabletop campaigns. Character sheets, linked lore, and session notes — all plain files in a folder you own.</p>
+    <div style="display:flex; justify-content:center; gap:12px; margin-top:32px">
+      <a href="#" style="display:inline-flex; align-items:center; gap:8px; background:#7aa5d8; color:#0e1116; text-decoration:none; font-weight:600; font-size:14px; padding:10px 22px; border-radius:8px; transition:background 150ms" style-hover="background:#8fb5e2">Download for Windows</a>
+      <a href="TTRPG Vault.dc.html" style="display:inline-flex; align-items:center; gap:8px; color:#e6e9ef; text-decoration:none; font-size:14px; padding:10px 22px; border:1px solid #232b38; border-radius:8px; transition:border-color 150ms" style-hover="border-color:#5d6b80">Open the demo vault</a>
+    </div>
+    <div style="font:11.5px 'JetBrains Mono',monospace; color:#5d6b80; margin-top:14px">free · open source · no account</div>
+  </header>
+
+  <!-- Live app embed -->
+  <div style="max-width:1080px; margin:56px auto 0; padding:0 32px">
+    <div style="border:1px solid #232b38; border-radius:12px; overflow:hidden; box-shadow:0 24px 80px rgba(0,0,0,.55); background:#0e1116">
+      <div style="display:flex; align-items:center; gap:6px; padding:9px 14px; border-bottom:1px solid #232b38; background:#141922">
+        <span style="width:10px; height:10px; border-radius:99px; background:#2c3543"></span>
+        <span style="width:10px; height:10px; border-radius:99px; background:#2c3543"></span>
+        <span style="width:10px; height:10px; border-radius:99px; background:#2c3543"></span>
+        <span style="flex:1; text-align:center; font:11px 'JetBrains Mono',monospace; color:#5d6b80">localhost:5173 — Emberfall vault</span>
+      </div>
+      <div ref="{{ frameRef }}" style="height:{{ frameH }}px; overflow:hidden">
+        <div style="width:1480px; height:894px; transform:scale({{ frameScale }}); transform-origin:top left">
+          <dc-import name="TTRPG Vault" style="width:100%; height:100%" hint-size="100%,894px"></dc-import>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="features" style="max-width:1080px; margin:0 auto; padding:88px 32px 0">
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px">
+      <div style="padding:24px; background:#141922; border:1px solid #232b38; border-radius:10px">
+        <div style="width:34px; height:34px; border-radius:8px; background:rgba(122,165,216,.13); color:#7aa5d8; display:grid; place-items:center; margin-bottom:16px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6"></path></svg>
+        </div>
+        <h3 style="margin:0 0 6px; font-size:15.5px; font-weight:600">Plain markdown, forever</h3>
+        <p style="margin:0; font-size:13.5px; color:#98a2b3">The vault is a normal folder of .md files. Zip it, sync it, open it in any editor — nothing is locked in.</p>
+      </div>
+      <div style="padding:24px; background:#141922; border:1px solid #232b38; border-radius:10px">
+        <div style="width:34px; height:34px; border-radius:8px; background:rgba(132,184,154,.13); color:#84b89a; display:grid; place-items:center; margin-bottom:16px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"></path></svg>
+        </div>
+        <h3 style="margin:0 0 6px; font-size:15.5px; font-weight:600">Character sheets that live</h3>
+        <p style="margin:0; font-size:13.5px; color:#98a2b3">Stats as editable frontmatter, spell slots you can tick off, inventory as a sortable table, dice rolls inline in the text.</p>
+      </div>
+      <div style="padding:24px; background:#141922; border:1px solid #232b38; border-radius:10px">
+        <div style="width:34px; height:34px; border-radius:8px; background:rgba(167,148,209,.13); color:#a794d1; display:grid; place-items:center; margin-bottom:16px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="18" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M8.5 7.5 15.5 16.5M9 6h6"></path></svg>
+        </div>
+        <h3 style="margin:0 0 6px; font-size:15.5px; font-weight:600">A world that links itself</h3>
+        <p style="margin:0; font-size:13.5px; color:#98a2b3">[[Wikilinks]] connect characters, places, and factions. Backlinks show what points here; renames never break a link.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Local-first statement -->
+  <section id="local" style="max-width:640px; margin:0 auto; padding:88px 32px 96px; text-align:center">
+    <h2 style="margin:0 0 12px; font-size:26px; letter-spacing:-0.015em; font-weight:700">No cloud. No account. No sync fees.</h2>
+    <p style="margin:0; font-size:15px; color:#98a2b3; text-wrap:pretty">Vellum runs on your machine and only talks to localhost. Your campaign notes are yours — back them up with git, a cloud folder, or a USB stick.</p>
+    <div style="display:inline-flex; align-items:center; gap:10px; margin-top:28px; padding:10px 16px; background:#141922; border:1px solid #232b38; border-radius:8px; font:12.5px 'JetBrains Mono',monospace; color:#98a2b3; white-space:nowrap">
+      <span style="color:#5d6b80">$</span> npx vellum ./my-campaign
+    </div>
+  </section>
+
+  <footer style="border-top:1px solid #1c2330">
+    <div style="max-width:1080px; margin:0 auto; display:flex; align-items:center; gap:16px; padding:20px 32px; font-size:12.5px; color:#5d6b80">
+      <span>Vellum</span>
+      <span style="flex:1"></span>
+      <a href="#" style="color:#5d6b80; text-decoration:none" style-hover="color:#98a2b3">Docs</a>
+      <a href="#" style="color:#5d6b80; text-decoration:none" style-hover="color:#98a2b3">Changelog</a>
+      <a href="#" style="color:#5d6b80; text-decoration:none" style-hover="color:#98a2b3">GitHub</a>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { frameW: 1016 };
+
+  componentDidMount() {
+    this._ro = new ResizeObserver((entries) => {
+      const w = entries[0].contentRect.width;
+      if (w && Math.abs(w - this.state.frameW) > 1) this.setState({ frameW: w });
+    });
+    if (this._el) this._ro.observe(this._el);
+  }
+  componentWillUnmount() { if (this._ro) this._ro.disconnect(); }
+
+  renderVals() {
+    const scale = this.state.frameW / 1480;
+    return {
+      frameScale: scale,
+      frameH: Math.round(894 * scale),
+      frameRef: (el) => {
+        this._el = el;
+        if (el && this._ro) this._ro.observe(el);
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

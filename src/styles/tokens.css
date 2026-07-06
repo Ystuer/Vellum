@@ -1,0 +1,65 @@
+/* Design tokens — the only place raw color values are allowed.
+   Dark is the default theme; light is a paired palette, not an inversion. */
+
+:root {
+  --bg-base: #0e1116;
+  --bg-panel: #141922;
+  --bg-overlay: #1b2230;
+  --bg-hover: rgba(230, 233, 239, 0.05);
+
+  --border: #232b38;
+  --border-soft: #1c2330;
+
+  --text-1: #e6e9ef;
+  --text-2: #98a2b3;
+  --text-3: #5d6b80;
+
+  --accent: #7aa5d8;
+  --accent-strong: #8fb5e2;
+  --accent-bg: rgba(122, 165, 216, 0.13);
+
+  /* User-assigned organization colors (sidebar identity) */
+  --c-blue: #7aa5d8;
+  --c-green: #84b89a;
+  --c-amber: #d0a86e;
+  --c-violet: #a794d1;
+  --c-rose: #cf8f9d;
+
+  /* Strength of folder/file background tints */
+  --tint-amount: 12%;
+
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+  --font-ui: -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --transition: 150ms;
+}
+
+[data-theme='light'] {
+  --bg-base: #fafaf8;
+  --bg-panel: #f1f1ed;
+  --bg-overlay: #ffffff;
+  --bg-hover: rgba(20, 24, 31, 0.05);
+
+  --border: #e0e0da;
+  --border-soft: #e8e8e2;
+
+  --text-1: #1d232c;
+  --text-2: #5b6572;
+  --text-3: #8b94a1;
+
+  --accent: #2f6fbf;
+  --accent-strong: #255da4;
+  --accent-bg: rgba(47, 111, 191, 0.1);
+
+  --c-blue: #2f6fbf;
+  --c-green: #2e7d4f;
+  --c-amber: #a06b1c;
+  --c-violet: #6d4fb3;
+  --c-rose: #b04a63;
+
+  --tint-amount: 9%;
+
+  --shadow: 0 8px 32px rgba(20, 24, 31, 0.14);
+}

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;height:100%}
+#root{height:100%}
+:root{
+  --bg-base:#0e1116; --bg-panel:#141922; --bg-overlay:#1b2230; --bg-hover:rgba(230,233,239,.05);
+  --border:#232b38; --border-soft:#1c2330;
+  --text-1:#e6e9ef; --text-2:#98a2b3; --text-3:#5d6b80;
+  --accent:#7aa5d8; --accent-strong:#8fb5e2; --accent-bg:rgba(122,165,216,.13);
+  --c-blue:#7aa5d8; --c-green:#84b89a; --c-amber:#d0a86e; --c-violet:#a794d1; --c-rose:#cf8f9d;
+  --shadow:0 8px 32px rgba(0,0,0,.5);
+}
+:root{--text-3:#5d6b80}
+[data-theme="light"]{
+  --bg-base:#fafaf8; --bg-panel:#f1f1ed; --bg-overlay:#ffffff; --bg-hover:rgba(20,24,31,.05);
+  --border:#e0e0da; --border-soft:#e8e8e2;
+  --text-1:#1d232c; --text-2:#5b6572; --text-3:#8b94a1;
+  --accent:#2f6fbf; --accent-strong:#255da4; --accent-bg:rgba(47,111,191,.1);
+  --c-blue:#2f6fbf; --c-green:#2e7d4f; --c-amber:#a06b1c; --c-violet:#6d4fb3; --c-rose:#b04a63;
+  --shadow:0 8px 32px rgba(20,24,31,.14);
+}
+[data-theme="light"]{--accent-strong:#255da4}
+*{box-sizing:border-box}
+::selection{background:var(--accent-bg)}
+button{font:inherit}
+input{font:inherit}
+image-slot{display:block;width:100%;height:100%}
+</style>
+</helmet>
+
+<div data-theme="{{ theme }}" style="height:100%; display:flex; flex-direction:column; background:var(--bg-base); color:var(--text-1); font:14px/1.6 -apple-system,'Segoe UI',system-ui,sans-serif; transition:background 150ms, color 150ms; overflow:hidden">
+
+  <!-- ================= MAIN ================= -->
+  <div style="flex:1; display:flex; min-height:0">
+
+    <!-- ===== Sidebar ===== -->
+    <aside data-screen-label="Sidebar" style="width:248px; flex:none; background:var(--bg-panel); border-right:1px solid var(--border); display:flex; flex-direction:column; transition:background 150ms">
+      <div style="display:flex; align-items:center; gap:8px; padding:12px 12px 8px; ">
+        <div style="width:22px; height:22px; border-radius:5px; background:var(--accent-bg); color:var(--accent); display:grid; place-items:center; font:600 11px 'JetBrains Mono',monospace">V</div>
+        <div style="font-weight:600; font-size:13px; flex:1">Emberfall vault</div>
+        <button title="New note" style="width:24px; height:24px; border:none; background:none; color:var(--text-2); border-radius:5px; cursor:pointer; display:grid; place-items:center" style-hover="background:var(--bg-hover); color:var(--text-1)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        </button>
+      </div>
+
+      <button onClick="{{ openSwitcher }}" style="margin:4px 12px 10px; display:flex; align-items:center; gap:8px; padding:6px 10px; background:var(--bg-base); border:1px solid var(--border); border-radius:6px; color:var(--text-3); font-size:12.5px; cursor:pointer; text-align:left; transition:border-color 150ms" style-hover="border-color:var(--text-3)" style-focus="outline:2px solid var(--accent); outline-offset:-1px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <span style="flex:1">Quick switch…</span>
+        <span style="font:500 10.5px 'JetBrains Mono',monospace; color:var(--text-3)">Ctrl P</span>
+      </button>
+
+      <nav style="flex:1; overflow-y:auto; padding:0 8px 12px; display:flex; flex-direction:column; gap:1px; font-size:13px">
+        <sc-for list="{{ tree }}" as="node" hint-placeholder-count="8">
+          <div>
+            <sc-if value="{{ node.isFolder }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; margin-top:6px; border-radius:5px; color:var(--text-2); font-weight:600; font-size:12px; letter-spacing:.02em; cursor:default; border-left:2px solid {{ node.stripe }}; background:{{ node.tint }}">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1Z"></path></svg>
+                <span>{{ node.name }}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ node.isFile }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; align-items:center; gap:7px; padding:4px 8px 4px 22px; border-radius:5px; cursor:pointer; color:{{ node.fg }}; background:{{ node.bg }}; border-left:2px solid {{ node.stripe }}; transition:background 150ms" style-hover="background:var(--bg-hover)">
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ node.name }}</span>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </nav>
+
+      <!-- Tag pane -->
+      <div style="border-top:1px solid var(--border); padding:10px 12px 12px">
+        <div style="font-size:11px; font-weight:600; letter-spacing:.05em; color:var(--text-3); text-transform:uppercase; margin-bottom:8px">Tags</div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px">
+          <sc-for list="{{ tags }}" as="tag" hint-placeholder-count="5">
+            <span style="display:inline-flex; align-items:baseline; gap:4px; padding:2px 8px; border-radius:99px; background:var(--bg-base); border:1px solid var(--border); font-size:11.5px; color:var(--text-2); cursor:pointer; transition:border-color 150ms" style-hover="border-color:var(--text-3)">#{{ tag.name }}<span style="color:var(--text-3); font:500 10px 'JetBrains Mono',monospace">{{ tag.count }}</span></span>
+          </sc-for>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== Center ===== -->
+    <main data-screen-label="Editor" style="flex:1; min-width:0; display:flex; flex-direction:column">
+
+      <!-- Tab bar -->
+      <div style="flex:none; display:flex; align-items:center; border-bottom:1px solid var(--border); background:var(--bg-panel); padding:0 8px; gap:2px; transition:background 150ms">
+        <div style="display:flex; align-items:center; gap:8px; padding:8px 14px; font-size:12.5px; color:var(--text-1); background:var(--bg-base); border:1px solid var(--border); border-bottom-color:var(--bg-base); border-radius:7px 7px 0 0; margin-bottom:-1px; position:relative; top:1px">
+          <span style="width:7px; height:7px; border-radius:99px; background:var(--c-blue)"></span>
+          Kaelith Vane
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--text-3); cursor:pointer"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; padding:8px 14px; font-size:12.5px; color:var(--text-3); cursor:pointer; border-radius:7px 7px 0 0" style-hover="color:var(--text-2)">
+          <span style="width:7px; height:7px; border-radius:99px; background:var(--c-amber)"></span>
+          Session 12 — The Sunken Archive
+        </div>
+        <div style="flex:1"></div>
+        <button onClick="{{ toggleTheme }}" title="Toggle theme" style="width:28px; height:28px; border:none; background:none; color:var(--text-2); border-radius:6px; cursor:pointer; display:grid; place-items:center; transition:background 150ms" style-hover="background:var(--bg-hover); color:var(--text-1)" style-focus="outline:2px solid var(--accent); outline-offset:-1px">
+          <sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+          </sc-if>
+          <sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          </sc-if>
+        </button>
+      </div>
+
+      <!-- Note body -->
+      <div style="flex:1; overflow-y:auto">
+        <article style="max-width:860px; margin:0 auto; padding:36px 40px 80px">
+
+          <!-- Header: portrait + property panel -->
+          <div style="display:flex; flex-wrap:wrap; gap:20px; align-items:stretch">
+            <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="portrait-kaelith" shape="rounded" radius="10" placeholder="Drop a portrait" style="width:132px; height:164px; flex:none; border:1px solid var(--border)" hint-size="132px,164px"></x-import>
+            <div style="flex:1 1 320px; min-width:0; display:flex; flex-direction:column; justify-content:space-between">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-2); margin-bottom:4px">
+                  <span style="display:inline-flex; align-items:center; gap:5px"><span style="width:7px; height:7px; border-radius:99px; background:var(--c-blue)"></span>01 Characters</span>
+                  <span style="color:var(--text-3)">·</span>
+                  <span>#pc</span><span>#ranger</span>
+                </div>
+                <h1 style="margin:0; font-size:26px; line-height:1.25; letter-spacing:-0.01em; font-weight:700">Kaelith Vane</h1>
+                <div style="font-size:13px; color:var(--text-2); margin-top:2px">Half-elf ranger · Level 5 · Chaotic good</div>
+              </div>
+              <!-- Property panel -->
+              <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-top:14px">
+                <sc-for list="{{ props6 }}" as="p" hint-placeholder-count="6">
+                  <div style="background:var(--bg-panel); padding:8px 12px; transition:background 150ms">
+                    <div style="font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--text-3)">{{ p.label }}</div>
+                    <div style="font:500 17px 'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; color:var(--text-1)">{{ p.value }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ability scores -->
+          <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:16px">
+            <sc-for list="{{ abilities }}" as="a" hint-placeholder-count="6">
+              <div style="text-align:center; padding:8px 4px 9px; background:var(--bg-panel); border:1px solid var(--border); border-radius:8px; transition:background 150ms">
+                <div style="font-size:10.5px; font-weight:600; letter-spacing:.08em; color:var(--text-3)">{{ a.name }}</div>
+                <div style="font:500 18px 'JetBrains Mono',monospace; font-variant-numeric:tabular-nums">{{ a.score }}</div>
+                <div style="font:11.5px 'JetBrains Mono',monospace; color:var(--accent)">{{ a.mod }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <!-- Two-column 5e block -->
+          <div style="display:flex; flex-wrap:wrap; gap:20px; margin-top:20px; align-items:flex-start">
+
+            <!-- Left: saves + skills -->
+            <div style="flex:1 1 240px; max-width:300px; display:flex; flex-direction:column; gap:20px">
+              <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden">
+                <div style="padding:7px 12px; background:var(--bg-panel); border-bottom:1px solid var(--border); font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3); transition:background 150ms">Saving throws</div>
+                <div style="padding:6px 4px">
+                  <sc-for list="{{ saves }}" as="s" hint-placeholder-count="6">
+                    <div style="display:flex; align-items:center; gap:8px; padding:3px 9px; font-size:12.5px">
+                      <span style="width:8px; height:8px; border-radius:99px; flex:none; border:1.5px solid {{ s.dotBorder }}; background:{{ s.dotBg }}"></span>
+                      <span style="flex:1; color:{{ s.fg }}">{{ s.name }}</span>
+                      <span style="font:500 12px 'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; color:{{ s.modColor }}">{{ s.mod }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden">
+                <div style="padding:7px 12px; background:var(--bg-panel); border-bottom:1px solid var(--border); font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3); transition:background 150ms">Skills</div>
+                <div style="padding:6px 4px">
+                  <sc-for list="{{ skills }}" as="s" hint-placeholder-count="10">
+                    <div style="display:flex; align-items:center; gap:8px; padding:2.5px 9px; font-size:12.5px">
+                      <span style="width:8px; height:8px; border-radius:99px; flex:none; border:1.5px solid {{ s.dotBorder }}; background:{{ s.dotBg }}"></span>
+                      <span style="flex:1; color:{{ s.fg }}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ s.name }}</span>
+                      <span style="font-size:10px; color:var(--text-3); letter-spacing:.04em">{{ s.abil }}</span>
+                      <span style="font:500 12px 'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; width:26px; text-align:right; color:{{ s.modColor }}">{{ s.mod }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: attacks, spellcasting, death saves, features -->
+            <div style="flex:1 1 400px; display:flex; flex-direction:column; gap:20px; min-width:0">
+
+              <!-- Attacks -->
+              <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden">
+                <div style="padding:7px 12px; background:var(--bg-panel); border-bottom:1px solid var(--border); font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3); transition:background 150ms">Attacks</div>
+                <sc-for list="{{ attacks }}" as="a" hint-placeholder-count="3">
+                  <div style="display:grid; grid-template-columns:minmax(90px,1.2fr) auto auto minmax(0,1fr); align-items:center; gap:8px; padding:5px 12px; border-bottom:1px solid var(--border-soft); font-size:13px" style-hover="background:var(--bg-hover)">
+                    <span style="font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ a.name }}</span>
+                    <button onClick="{{ a.rollHit }}" title="Roll to hit" style="display:inline-flex; justify-content:center; align-items:center; gap:5px; padding:1px 8px; height:21px; border-radius:5px; border:1px solid var(--border); background:var(--bg-panel); color:var(--accent); font:500 11.5px 'JetBrains Mono',monospace; cursor:pointer; transition:border-color 150ms" style-hover="border-color:var(--accent)" style-focus="outline:2px solid var(--accent); outline-offset:1px">{{ a.hit }}<sc-if value="{{ a.hasHitResult }}" hint-placeholder-val="{{ false }}"><span style="color:var(--text-1)">{{ a.hitResult }}</span></sc-if></button>
+                    <button onClick="{{ a.rollDmg }}" title="Roll damage" style="display:inline-flex; justify-content:center; align-items:center; gap:5px; padding:1px 8px; height:21px; border-radius:5px; border:1px solid var(--border); background:var(--bg-panel); color:var(--accent); font:500 11.5px 'JetBrains Mono',monospace; cursor:pointer; transition:border-color 150ms" style-hover="border-color:var(--accent)" style-focus="outline:2px solid var(--accent); outline-offset:1px">{{ a.dmg }}<sc-if value="{{ a.hasDmgResult }}" hint-placeholder-val="{{ false }}"><span style="color:var(--text-1)">{{ a.dmgResult }}</span></sc-if></button>
+                    <span style="color:var(--text-3); font-size:12px; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ a.note }}</span>
+                  </div>
+                </sc-for>
+              </div>
+
+              <!-- Spellcasting -->
+              <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden">
+                <div style="display:flex; align-items:center; padding:7px 12px; background:var(--bg-panel); border-bottom:1px solid var(--border); transition:background 150ms">
+                  <span style="flex:1; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3)">Spellcasting</span>
+                  <span style="font:11px 'JetBrains Mono',monospace; color:var(--text-3)">save DC 13 · atk +5</span>
+                </div>
+                <div style="display:flex; gap:28px; flex-wrap:wrap; padding:12px">
+                  <sc-for list="{{ slotGroups }}" as="g" hint-placeholder-count="2">
+                    <div>
+                      <div style="font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3); margin-bottom:6px">{{ g.label }}</div>
+                      <div style="display:flex; gap:7px">
+                        <sc-for list="{{ g.slots }}" as="s" hint-placeholder-count="3">
+                          <button onClick="{{ s.toggle }}" aria-label="Toggle slot" style="width:22px; height:22px; border-radius:6px; cursor:pointer; border:1.5px solid var(--border); background:transparent; color:var(--accent); display:grid; place-items:center; padding:0; transition:background 150ms, border-color 150ms" style-focus="outline:2px solid var(--accent); outline-offset:1px">
+                            <sc-if value="{{ s.used }}" hint-placeholder-val="{{ false }}">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"></path></svg>
+                            </sc-if>
+                          </button>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 12px">
+                  <sc-for list="{{ spells }}" as="sp" hint-placeholder-count="5">
+                    <span style="display:inline-flex; align-items:center; gap:6px; padding:2px 9px; border-radius:99px; border:1px solid var(--border); background:var(--bg-panel); font-size:12px; color:var(--text-1); cursor:pointer; white-space:nowrap; transition:border-color 150ms" style-hover="border-color:var(--text-3)">{{ sp.name }}<span style="font:500 10px 'JetBrains Mono',monospace; color:var(--text-3)">{{ sp.lvl }}</span></span>
+                  </sc-for>
+                </div>
+              </div>
+
+              <!-- Death saves + hit dice -->
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+                <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden">
+                  <div style="padding:7px 12px; background:var(--bg-panel); border-bottom:1px solid var(--border); font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3); transition:background 150ms">Death saves</div>
+                  <div style="padding:10px 12px; display:flex; flex-direction:column; gap:8px">
+                    <div style="display:flex; align-items:center; gap:8px">
+                      <span style="width:64px; font-size:11.5px; color:var(--text-2)">Successes</span>
+                      <div style="display:flex; gap:6px">
+                        <sc-for list="{{ deathSuccess }}" as="s" hint-placeholder-count="3">
+                          <button onClick="{{ s.toggle }}" aria-label="Death save success" style="width:18px; height:18px; border-radius:99px; cursor:pointer; border:1.5px solid var(--border); background:transparent; padding:0; display:grid; place-items:center; transition:border-color 150ms" style-focus="outline:2px solid var(--accent); outline-offset:1px"><sc-if value="{{ s.used }}" hint-placeholder-val="{{ false }}"><span style="width:9px; height:9px; border-radius:99px; background:var(--c-green)"></span></sc-if></button>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px">
+                      <span style="width:64px; font-size:11.5px; color:var(--text-2)">Failures</span>
+                      <div style="display:flex; gap:6px">
+                        <sc-for list="{{ deathFail }}" as="s" hint-placeholder-count="3">
+                          <button onClick="{{ s.toggle }}" aria-label="Death save failure" style="width:18px; height:18px; border-radius:99px; cursor:pointer; border:1.5px solid var(--border); background:transparent; padding:0; display:grid; place-items:center; transition:border-color 150ms" style-focus="outline:2px solid var(--accent); outline-offset:1px"><sc-if value="{{ s.used }}" hint-placeholder-val="{{ false }}"><span style="width:9px; height:9px; border-radius:99px; background:var(--c-rose)"></span></sc-if></button>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden">
+                  <div style="display:flex; align-items:center; padding:7px 12px; background:var(--bg-panel); border-bottom:1px solid var(--border); transition:background 150ms">
+                    <span style="flex:1; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3)">Hit dice</span>
+                    <span style="font:11px 'JetBrains Mono',monospace; color:var(--text-3)">5d10</span>
+                  </div>
+                  <div style="padding:10px 12px; display:flex; gap:7px">
+                    <sc-for list="{{ hitDice }}" as="s" hint-placeholder-count="5">
+                      <button onClick="{{ s.toggle }}" aria-label="Toggle hit die" style="width:22px; height:22px; border-radius:6px; cursor:pointer; border:1.5px solid var(--border); background:transparent; color:var(--accent); display:grid; place-items:center; padding:0; transition:background 150ms, border-color 150ms" style-focus="outline:2px solid var(--accent); outline-offset:1px">
+                        <sc-if value="{{ s.used }}" hint-placeholder-val="{{ false }}">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"></path></svg>
+                        </sc-if>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Features -->
+              <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden">
+                <div style="padding:7px 12px; background:var(--bg-panel); border-bottom:1px solid var(--border); font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3); transition:background 150ms">Features &amp; traits</div>
+                <sc-for list="{{ features }}" as="f" hint-placeholder-count="4">
+                  <div style="display:flex; align-items:baseline; gap:10px; padding:7px 12px; border-bottom:1px solid var(--border-soft); font-size:13px">
+                    <span style="font-weight:500; white-space:nowrap">{{ f.name }}</span>
+                    <span style="flex:1; color:var(--text-2); font-size:12.5px">{{ f.desc }}</span>
+                    <sc-if value="{{ f.hasUses }}" hint-placeholder-val="{{ false }}">
+                      <span style="display:inline-flex; gap:5px; align-self:center">
+                        <sc-for list="{{ f.uses }}" as="u" hint-placeholder-count="2">
+                          <button onClick="{{ u.toggle }}" aria-label="Toggle use" style="width:16px; height:16px; border-radius:5px; cursor:pointer; border:1.5px solid var(--border); background:transparent; padding:0; display:grid; place-items:center; transition:border-color 150ms" style-focus="outline:2px solid var(--accent); outline-offset:1px"><sc-if value="{{ u.used }}" hint-placeholder-val="{{ false }}"><span style="width:8px; height:8px; border-radius:3px; background:var(--accent)"></span></sc-if></button>
+                        </sc-for>
+                      </span>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inventory -->
+          <h2 style="font-size:17px; font-weight:600; margin:32px 0 10px; letter-spacing:-0.005em">Inventory</h2>
+          <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden">
+            <div style="display:grid; grid-template-columns:minmax(90px,1.4fr) 52px 72px minmax(0,1fr); background:var(--bg-panel); border-bottom:1px solid var(--border); transition:background 150ms">
+              <sc-for list="{{ invCols }}" as="c" hint-placeholder-count="4">
+                <button onClick="{{ c.sort }}" style="display:flex; align-items:center; gap:4px; padding:7px 12px; border:none; background:none; color:{{ c.color }}; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; cursor:pointer; text-align:left" style-hover="color:var(--text-1)" style-focus="outline:2px solid var(--accent); outline-offset:-2px">
+                  {{ c.label }}<span style="font-size:9px">{{ c.arrow }}</span>
+                </button>
+              </sc-for>
+            </div>
+            <sc-for list="{{ invRows }}" as="r" hint-placeholder-count="5">
+              <div style="display:grid; grid-template-columns:minmax(90px,1.4fr) 52px 72px minmax(0,1fr); border-bottom:1px solid var(--border-soft); font-size:13px; transition:background 150ms" style-hover="background:var(--bg-hover)">
+                <div style="padding:6px 12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.item }}</div>
+                <div style="padding:6px 12px; font:12.5px 'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; color:var(--text-2)">{{ r.qty }}</div>
+                <div style="padding:6px 12px; font:12.5px 'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; color:var(--text-2)">{{ r.weight }}</div>
+                <div style="padding:6px 12px; color:var(--text-2); font-size:12.5px">{{ r.type }}</div>
+              </div>
+            </sc-for>
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 12px; background:var(--bg-panel); font-size:11.5px; color:var(--text-3); transition:background 150ms">
+              <span style="cursor:pointer; color:var(--text-2)" style-hover="color:var(--accent)">+ Add row</span>
+              <span style="font:11px 'JetBrains Mono',monospace">142 gp · 30 sp · 12 cp — total 38.5 lb</span>
+            </div>
+          </div>
+
+          <!-- Notes prose with wikilinks -->
+          <h2 style="font-size:17px; font-weight:600; margin:32px 0 8px; letter-spacing:-0.005em">Background</h2>
+          <p style="margin:0 0 12px; color:var(--text-1)">Raised in <span style="color:var(--accent); cursor:pointer; border-bottom:1px solid transparent" style-hover="border-bottom-color:var(--accent)">[[Thornwick]]</span> by the ranger conclave after the fall of her family estate. Now travels with the party under contract to <span style="color:var(--accent); cursor:pointer; border-bottom:1px solid transparent" style-hover="border-bottom-color:var(--accent)">[[The Gilded Compass]]</span>, though her real aim is finding her brother <span style="color:var(--accent); cursor:pointer; border-bottom:1px solid transparent" style-hover="border-bottom-color:var(--accent)">[[Darrow Vane]]</span>.</p>
+          <p style="margin:0; color:var(--text-2)">Distrusts arcane magic. Keeps a hand-drawn map of the <span style="color:var(--accent); cursor:pointer; border-bottom:1px solid transparent" style-hover="border-bottom-color:var(--accent)">[[Emberfall Reach]]</span> that she updates after every session.</p>
+
+        </article>
+      </div>
+
+      <!-- Status bar -->
+      <div style="flex:none; display:flex; align-items:center; gap:14px; padding:4px 14px; border-top:1px solid var(--border); background:var(--bg-panel); font:11px 'JetBrains Mono',monospace; color:var(--text-3); transition:background 150ms">
+        <span>01 Characters/Kaelith Vane.md</span>
+        <span style="flex:1"></span>
+        <span>4 backlinks</span>
+        <span style="color:var(--c-green)">saved</span>
+      </div>
+    </main>
+
+    <!-- ===== Right panel: backlinks ===== -->
+    <aside data-screen-label="Backlinks" style="width:264px; flex:none; background:var(--bg-panel); border-left:1px solid var(--border); overflow-y:auto; padding:14px; transition:background 150ms">
+      <div style="font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3); margin-bottom:10px">Linked mentions · 4</div>
+      <div style="display:flex; flex-direction:column; gap:8px">
+        <sc-for list="{{ backlinks }}" as="b" hint-placeholder-count="4">
+          <div style="padding:9px 11px; background:var(--bg-base); border:1px solid var(--border-soft); border-radius:7px; cursor:pointer; transition:border-color 150ms" style-hover="border-color:var(--text-3)">
+            <div style="display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; margin-bottom:3px"><span style="width:6px; height:6px; border-radius:99px; background:{{ b.color }}; flex:none"></span>{{ b.note }}</div>
+            <div style="font-size:12px; color:var(--text-2); line-height:1.45">{{ b.snippet }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3); margin:18px 0 10px">Unlinked mentions</div>
+      <div style="font-size:12px; color:var(--text-3); line-height:1.5">No unlinked mentions. Text matching "Kaelith Vane" in other notes will appear here.</div>
+    </aside>
+  </div>
+
+  <!-- ===== Quick switcher overlay ===== -->
+  <sc-if value="{{ switcherOpen }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Quick switcher" onClick="{{ closeSwitcher }}" style="position:fixed; inset:0; background:rgba(6,8,11,.55); display:flex; justify-content:center; padding-top:12vh; z-index:50">
+      <div onClick="{{ stopClick }}" style="width:560px; align-self:flex-start; background:var(--bg-overlay); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); overflow:hidden">
+        <div style="display:flex; align-items:center; gap:9px; padding:12px 14px; border-bottom:1px solid var(--border)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--text-3)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input ref="{{ switcherInput }}" placeholder="Jump to a note…" style="flex:1; border:none; background:none; outline:none; color:var(--text-1); font-size:14px"></input>
+          <span style="font:10.5px 'JetBrains Mono',monospace; color:var(--text-3); border:1px solid var(--border); border-radius:4px; padding:1px 5px">esc</span>
+        </div>
+        <div style="padding:6px">
+          <sc-for list="{{ switcherResults }}" as="r" hint-placeholder-count="4">
+            <div onClick="{{ closeSwitcher }}" style="display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:6px; font-size:13px; cursor:pointer; background:{{ r.bg }}; color:{{ r.fg }}" style-hover="background:var(--bg-hover)">
+              <span style="width:7px; height:7px; border-radius:99px; background:{{ r.color }}; flex:none"></span>
+              <span style="flex:1">{{ r.name }}</span>
+              <span style="font-size:11px; color:var(--text-3)">{{ r.folder }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;theme&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;dark&quot;, &quot;light&quot;], &quot;default&quot;: &quot;dark&quot;, &quot;tsType&quot;: &quot;'dark' | 'light'&quot;, &quot;section&quot;: &quot;Appearance&quot; },
+  &quot;compactSidebar&quot;: { &quot;editor&quot;: null, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot; }
+}">
+class Component extends DCLogic {
+  state = {
+    theme: null,
+    slots: {
+      l1: [true, false, false, false], l2: [true, false, false],
+      hd: [true, false, false, false, false],
+      ds: [false, false, false], df: [false, false, false],
+      ff: [true, false, false],
+    },
+    rolls: {},
+    sortKey: null,
+    sortDir: 1,
+    switcherOpen: false,
+  };
+
+  componentDidMount() {
+    this._key = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        this.setState({ switcherOpen: true });
+      } else if (e.key === 'Escape') {
+        this.setState({ switcherOpen: false });
+      }
+    };
+    window.addEventListener('keydown', this._key);
+  }
+  componentWillUnmount() { window.removeEventListener('keydown', this._key); }
+
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'dark';
+    const isDark = theme === 'dark';
+    const compact = this.props.compactSidebar ?? false;
+
+    // folder color helpers (paired per theme, low-opacity tints)
+    const col = (dark, light) => (isDark ? dark : light);
+    const colors = {
+      blue:  { c: col('#7aa5d8', '#2f6fbf') },
+      green: { c: col('#84b89a', '#2e7d4f') },
+      amber: { c: col('#d0a86e', '#a06b1c') },
+      violet:{ c: col('#a794d1', '#6d4fb3') },
+    };
+    const tint = (hex) => hex + (isDark ? '1f' : '17');
+
+    const mkFolder = (name, key) => ({ isFolder: true, isFile: false, name, stripe: colors[key].c, tint: tint(colors[key].c) });
+    const mkFile = (name, key, active) => ({
+      isFolder: false, isFile: true, name,
+      stripe: tint(colors[key].c),
+      bg: active ? 'var(--accent-bg)' : 'transparent',
+      fg: active ? 'var(--text-1)' : 'var(--text-2)',
+    });
+
+    const tree = [
+      mkFolder('01 Characters', 'blue'),
+      mkFile('Kaelith Vane', 'blue', true),
+      mkFile('Brother Aldous', 'blue', false),
+      mkFile('Wren Tallow', 'blue', false),
+      mkFolder('02 World', 'green'),
+      mkFile('Thornwick', 'green', false),
+      mkFile('Emberfall Reach', 'green', false),
+      mkFile('The Gilded Compass', 'green', false),
+      mkFolder('03 Sessions', 'amber'),
+      mkFile('Session 12 — The Sunken Archive', 'amber', false),
+      mkFile('Session 11 — Road to Thornwick', 'amber', false),
+      mkFolder('04 Rules & tables', 'violet'),
+      mkFile('Loot tables', 'violet', false),
+      mkFile('House rules', 'violet', false),
+    ];
+
+    const tags = [
+      { name: 'pc', count: 4 }, { name: 'npc', count: 11 }, { name: 'location', count: 7 },
+      { name: 'faction', count: 3 }, { name: 'quest', count: 5 },
+    ];
+
+    const props6 = [
+      { label: 'HP', value: '38 / 44' },
+      { label: 'AC', value: '15' },
+      { label: 'Speed', value: '30 ft' },
+      { label: 'Proficiency', value: '+3' },
+      { label: 'Initiative', value: '+3' },
+      { label: 'Passive percep.', value: '15' },
+    ];
+
+    const scores = { STR: 10, DEX: 17, CON: 14, INT: 12, WIS: 15, CHA: 8 };
+    const PROF = 3;
+    const modN = (s) => Math.floor((s - 10) / 2);
+    const fmt = (m) => (m >= 0 ? '+' : '') + m;
+    const mod = (s) => fmt(modN(s));
+    const abilities = Object.keys(scores).map((name) => ({
+      name, score: scores[name], mod: mod(scores[name]),
+    }));
+
+    const dot = (prof) => ({
+      dotBorder: prof ? 'var(--accent)' : 'var(--border)',
+      dotBg: prof ? 'var(--accent)' : 'transparent',
+      fg: prof ? 'var(--text-1)' : 'var(--text-2)',
+      modColor: prof ? 'var(--accent)' : 'var(--text-2)',
+    });
+
+    const saveProfs = ['STR', 'DEX'];
+    const saves = Object.keys(scores).map((name) => {
+      const prof = saveProfs.includes(name);
+      return { name, prof, mod: fmt(modN(scores[name]) + (prof ? PROF : 0)), ...dot(prof) };
+    });
+
+    const skillDefs = [
+      ['Acrobatics', 'DEX'], ['Animal handling', 'WIS'], ['Arcana', 'INT'], ['Athletics', 'STR'],
+      ['Deception', 'CHA'], ['History', 'INT'], ['Insight', 'WIS'], ['Intimidation', 'CHA'],
+      ['Investigation', 'INT'], ['Medicine', 'WIS'], ['Nature', 'INT'], ['Perception', 'WIS'],
+      ['Performance', 'CHA'], ['Persuasion', 'CHA'], ['Religion', 'INT'], ['Sleight of hand', 'DEX'],
+      ['Stealth', 'DEX'], ['Survival', 'WIS'],
+    ];
+    const skillProfs = ['Athletics', 'Insight', 'Nature', 'Perception', 'Stealth', 'Survival'];
+    const skills = skillDefs.map(([name, abil]) => {
+      const prof = skillProfs.includes(name);
+      return { name, abil, mod: fmt(modN(scores[abil]) + (prof ? PROF : 0)), ...dot(prof) };
+    });
+
+    const slotGroup = (label, key) => ({
+      label,
+      slots: this.state.slots[key].map((used, i) => ({
+        used,
+        border: used ? 'var(--accent)' : 'var(--border)',
+        bg: used ? 'var(--accent)' : 'transparent',
+        toggle: () => this.setState((s) => {
+          const arr = s.slots[key].slice(); arr[i] = !arr[i];
+          return { slots: { ...s.slots, [key]: arr } };
+        }),
+      })),
+    });
+    const slotGroups = [slotGroup('Level 1', 'l1'), slotGroup('Level 2', 'l2')];
+    const hitDice = slotGroup('', 'hd').slots;
+
+    const circ = (key) => this.state.slots[key].map((used, i) => ({
+      used,
+      toggle: () => this.setState((s) => {
+        const arr = s.slots[key].slice(); arr[i] = !arr[i];
+        return { slots: { ...s.slots, [key]: arr } };
+      }),
+    }));
+    const deathSuccess = circ('ds');
+    const deathFail = circ('df');
+
+    const roll = (id, n, d, add) => () => {
+      let t = add;
+      for (let i = 0; i < n; i++) t += 1 + Math.floor(Math.random() * d);
+      this.setState((s) => ({ rolls: { ...s.rolls, [id]: t } }));
+    };
+    const attacks = [
+      { id: 'lb', name: 'Longbow, +1', hit: '+9', hitN: 9, dmg: '1d8+4', dn: 1, dd: 8, da: 4, note: 'range 150/600' },
+      { id: 'ss', name: 'Shortsword', hit: '+6', hitN: 6, dmg: '1d6+3', dn: 1, dd: 6, da: 3, note: 'finesse, light' },
+      { id: 'dg', name: 'Dagger', hit: '+6', hitN: 6, dmg: '1d4+3', dn: 1, dd: 4, da: 3, note: 'thrown 20/60' },
+    ].map((a) => ({
+      ...a,
+      rollHit: roll(a.id + 'h', 1, 20, a.hitN),
+      hasHitResult: this.state.rolls[a.id + 'h'] != null,
+      hitResult: '→' + this.state.rolls[a.id + 'h'],
+      rollDmg: roll(a.id + 'd', a.dn, a.dd, a.da),
+      hasDmgResult: this.state.rolls[a.id + 'd'] != null,
+      dmgResult: '→' + this.state.rolls[a.id + 'd'],
+    }));
+
+    const spells = [
+      { name: "Hunter's mark", lvl: '1st' },
+      { name: 'Cure wounds', lvl: '1st' },
+      { name: 'Fog cloud', lvl: '1st' },
+      { name: 'Pass without trace', lvl: '2nd' },
+      { name: 'Spike growth', lvl: '2nd' },
+    ];
+
+    const ffUses = this.state.slots.ff.map((used, i) => ({
+      used,
+      toggle: () => this.setState((s) => {
+        const arr = s.slots.ff.slice(); arr[i] = !arr[i];
+        return { slots: { ...s.slots, ff: arr } };
+      }),
+    }));
+    const features = [
+      { name: 'Favored foe', desc: 'Mark a creature; +1d4 to hit it once per turn. 3/long rest.', hasUses: true, uses: ffUses },
+      { name: 'Archery', desc: '+2 to attack rolls with ranged weapons (included).', hasUses: false, uses: [] },
+      { name: 'Extra attack', desc: 'Attack twice when taking the Attack action.', hasUses: false, uses: [] },
+      { name: 'Primeval awareness', desc: 'Spend a spell slot to sense favored enemies within 1 mile.', hasUses: false, uses: [] },
+    ];
+
+    const invData = [
+      { item: 'Longbow, +1', qty: 1, weight: 2, type: 'Weapon' },
+      { item: 'Arrows', qty: 34, weight: 1.7, type: 'Ammunition' },
+      { item: 'Studded leather', qty: 1, weight: 13, type: 'Armor' },
+      { item: 'Healing potion', qty: 3, weight: 1.5, type: 'Consumable' },
+      { item: "Darrow's locket", qty: 1, weight: 0.1, type: 'Trinket' },
+      { item: 'Map of the Reach', qty: 1, weight: 0.2, type: 'Tool' },
+    ];
+    const { sortKey, sortDir } = this.state;
+    const sorted = sortKey
+      ? invData.slice().sort((a, b) => {
+          const va = a[sortKey], vb = b[sortKey];
+          return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb))) * sortDir;
+        })
+      : invData;
+    const invRows = sorted.map((r) => ({ ...r, weight: r.weight + ' lb' }));
+
+    const invCols = [
+      { key: 'item', label: 'Item' }, { key: 'qty', label: 'Qty' },
+      { key: 'weight', label: 'Weight' }, { key: 'type', label: 'Type' },
+    ].map((c) => ({
+      label: c.label,
+      color: sortKey === c.key ? 'var(--accent)' : 'var(--text-3)',
+      arrow: sortKey === c.key ? (sortDir === 1 ? '▲' : '▼') : '',
+      sort: () => this.setState((s) => ({
+        sortKey: c.key,
+        sortDir: s.sortKey === c.key ? -s.sortDir : 1,
+      })),
+    }));
+
+    const backlinks = [
+      { note: 'Session 12 — The Sunken Archive', color: colors.amber.c, snippet: '…Kaelith spotted the pressure plates before anyone else and disarmed the…' },
+      { note: 'Session 11 — Road to Thornwick', color: colors.amber.c, snippet: '…argued with Wren about taking the contract from [[The Gilded Compass]]…' },
+      { note: 'Thornwick', color: colors.green.c, snippet: '…the ranger conclave that raised Kaelith after the estate burned…' },
+      { note: 'Darrow Vane', color: colors.blue.c, snippet: '…last seen boarding a ship north. Kaelith keeps his locket…' },
+    ];
+
+    const switcherResults = [
+      { name: 'Kaelith Vane', folder: '01 Characters', color: colors.blue.c, bg: 'var(--accent-bg)', fg: 'var(--text-1)' },
+      { name: 'Session 12 — The Sunken Archive', folder: '03 Sessions', color: colors.amber.c, bg: 'transparent', fg: 'var(--text-2)' },
+      { name: 'Thornwick', folder: '02 World', color: colors.green.c, bg: 'transparent', fg: 'var(--text-2)' },
+      { name: 'Loot tables', folder: '04 Rules & tables', color: colors.violet.c, bg: 'transparent', fg: 'var(--text-2)' },
+    ];
+
+    return {
+      theme, isDark, isLight: !isDark,
+      toggleTheme: () => this.setState({ theme: isDark ? 'light' : 'dark' }),
+      tree, tags, props6, abilities, slotGroups,
+      saves, skills, attacks, spells, features,
+      hitDice, deathSuccess, deathFail,
+      invCols, invRows, backlinks,
+      switcherOpen: this.state.switcherOpen && !compact,
+      openSwitcher: () => this.setState({ switcherOpen: true }),
+      closeSwitcher: () => this.setState({ switcherOpen: false }),
+      stopClick: (e) => e.stopPropagation(),
+      switcherInput: (el) => { if (el) el.focus(); },
+      switcherResults,
+    };
+  }
+}
+</script>
+</body>
+</html>

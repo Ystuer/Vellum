@@ -1,0 +1,146 @@
+// The built-in guide, shown in its own tab. Written as markdown so the page
+// itself demonstrates everything the preview can render.
+
+export const guideMarkdown = `
+# Guide
+
+Everything in this vault is a plain markdown file on your disk — the app is just a
+comfortable way to read and edit them. The vault folder can be zipped, moved, synced,
+or opened in any other editor, and nothing breaks.
+
+## Working with notes
+
+- **Create a note** with the **+** button, **Ctrl+N**, or the button in an empty vault.
+  Type \`folder/name\` to file it in a folder — folders are created for you, and
+  removed again when their last note leaves.
+- **Rename or delete** a note by right-clicking it in the sidebar. When you rename a
+  note, every \`[[wikilink]]\` in other notes that points at it is updated to match.
+- **Open** notes from the sidebar or with the quick switcher. Each note opens in a tab.
+- **Learn by example** — the button on the example sheet adds an editable markdown
+  version of it (\`Kaelith Vane (example)\`) to your vault. It uses everything on this
+  page, so pick it apart freely.
+
+## Saving
+
+Notes save themselves shortly after you stop typing; **Ctrl+S** saves immediately.
+The status bar shows where you stand: *unsaved*, *saving…*, or *saved*.
+
+If a note changed on disk while you had it open — say you edited it in another
+program — the app refuses to overwrite the newer version. The status bar then offers
+two ways out: **reload** (take the disk version, discard local edits) or **overwrite**
+(keep what you see here).
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+P | Quick switcher — jump to any note |
+| Ctrl+N | New note |
+| Ctrl+S | Save now |
+| Esc | Close dialogs |
+
+## Writing markdown
+
+The editor shows the raw markdown, the right pane shows the result. Everything below
+is standard GitHub-flavored markdown, so your notes stay readable anywhere.
+
+### Headings
+
+\`\`\`
+# Chapter
+## Section
+### Subsection
+\`\`\`
+
+### Emphasis
+
+\`\`\`
+*italic*   **bold**   ~~strikethrough~~   \`inline code\`
+\`\`\`
+
+*italic*, **bold**, ~~strikethrough~~, and \`inline code\`.
+
+### Lists
+
+\`\`\`
+- Longbow, +1
+- Arrows
+  - hunting (30)
+  - silvered (4)
+
+1. Scout the ruin
+2. Report back
+\`\`\`
+
+### Task lists
+
+Handy for quest logs and session prep:
+
+\`\`\`
+- [x] Talk to the innkeeper
+- [ ] Find the sunken archive
+- [ ] Return Darrow's locket
+\`\`\`
+
+- [x] Talk to the innkeeper
+- [ ] Find the sunken archive
+- [ ] Return Darrow's locket
+
+### Tables
+
+Pipes make columns; the second line separates the header:
+
+\`\`\`
+| Item            | Qty | Weight |
+| --------------- | --- | ------ |
+| Longbow, +1     | 1   | 2 lb   |
+| Healing potion  | 3   | 1.5 lb |
+\`\`\`
+
+| Item            | Qty | Weight |
+| --------------- | --- | ------ |
+| Longbow, +1     | 1   | 2 lb   |
+| Healing potion  | 3   | 1.5 lb |
+
+### Quotes
+
+\`\`\`
+> The archive was never meant to be found.
+\`\`\`
+
+> The archive was never meant to be found.
+
+### Code blocks
+
+Fence a block with three backticks — useful for stat blocks or anything that should
+keep its exact formatting:
+
+\`\`\`
+STR 10  DEX 17  CON 14
+INT 12  WIS 15  CHA 8
+\`\`\`
+
+### Links and images
+
+\`\`\`
+[The rules reference](https://example.com)
+![map of the reach](https://example.com/map.png)
+\`\`\`
+
+### Dividers
+
+Three dashes on their own line draw a horizontal rule:
+
+---
+
+### Emoji and icons
+
+Notes are plain text, so emoji work everywhere and travel with the file:
+🗡️ 🛡️ 🐉 🧭 📜 ⚔️
+
+## Wikilinks
+
+\`[[Note name]]\` is how notes will connect to each other. Renaming already keeps
+these links up to date across the vault; clickable navigation and the backlinks
+panel are the next step on the roadmap.
+`;

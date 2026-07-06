@@ -1,0 +1,59 @@
+// Typed client for the vault file server (server/index.ts).
+
+import type { ApiErrorBody, NoteContent, SaveResult, VaultInfo } from '../shared/types';
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    // The custom header marks requests as coming from the app; cross-site
+    // pages can't add it without a CORS preflight the server never grants.
+    res = await fetch(url, { ...init, headers: { 'x-vault-app': '1', ...init?.headers } });
+  } catch {
+    throw new ApiError(0, 'Can’t reach the vault server. Start the app with `npm run dev`.');
+  }
+  if (!res.ok) {
+    let message = `Request failed (${res.status}).`;
+    try {
+      message = ((await res.json()) as ApiErrorBody).error ?? message;
+    } catch {
+      // Non-JSON error body — keep the generic message.
+    }
+    throw new ApiError(res.status, message);
+  }
+  return (await res.json()) as T;
+}
+
+const json = (body: unknown): RequestInit => ({
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
+export const fetchVault = () => request<VaultInfo>('/api/vault');
+
+export const fetchNote = (path: string) =>
+  request<NoteContent>(`/api/note?path=${encodeURIComponent(path)}`);
+
+export const saveNote = (path: string, content: string, baseMtimeMs?: number) =>
+  request<SaveResult>('/api/note', {
+    ...json({ path, content, baseMtimeMs }),
+    method: 'PUT',
+  });
+
+export const createNote = (path: string, content = '') =>
+  request<{ ok: true }>('/api/note', json({ path, content }));
+
+export const renameNote = (path: string, newPath: string) =>
+  request<{ ok: true; linksUpdated: number }>('/api/rename', json({ path, newPath }));
+
+export const deleteNote = (path: string) =>
+  request<{ ok: true }>(`/api/note?path=${encodeURIComponent(path)}`, { method: 'DELETE' });
