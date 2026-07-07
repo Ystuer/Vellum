@@ -6,7 +6,9 @@ interface NoteNameModalProps {
   title: string;
   submitLabel: string;
   initialValue: string;
-  onSubmit: (path: string) => Promise<void>;
+  /** Offered when creating (not renaming); 'empty' is always first. */
+  templates?: { id: string; name: string }[];
+  onSubmit: (path: string, templateId: string) => Promise<void>;
   onClose: () => void;
 }
 
@@ -15,10 +17,12 @@ export function NoteNameModal({
   title,
   submitLabel,
   initialValue,
+  templates,
   onSubmit,
   onClose,
 }: NoteNameModalProps) {
   const [value, setValue] = useState(initialValue);
+  const [templateId, setTemplateId] = useState('empty');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -31,7 +35,7 @@ export function NoteNameModal({
     }
     setBusy(true);
     try {
-      await onSubmit(path);
+      await onSubmit(path, templateId);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -56,6 +60,23 @@ export function NoteNameModal({
         <div className="modal-hint">
           Use / to file the note in a folder — e.g. 01 Characters/Wren Tallow
         </div>
+        {templates !== undefined && (
+          <label className="modal-field">
+            <span className="modal-field-label">Template</span>
+            <select
+              className="modal-select"
+              value={templateId}
+              onChange={(e) => setTemplateId(e.target.value)}
+            >
+              <option value="empty">Empty note</option>
+              {templates.map((template) => (
+                <option key={template.id} value={template.id}>
+                  {template.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {error !== null && <div className="modal-error">{error}</div>}
         <div className="modal-actions">
           <button type="button" className="modal-btn" onClick={onClose}>

@@ -1,9 +1,15 @@
 import { useCallback } from 'react';
 import * as api from '../../api';
-import { replaceFrontmatter, splitFrontmatter, type Properties } from '../../markdown/frontmatter';
+import {
+  parseProperties,
+  replaceFrontmatter,
+  splitFrontmatter,
+  type Properties,
+} from '../../markdown/frontmatter';
 import type { OpenNote } from '../../useVault';
 import { MarkdownEditor } from './MarkdownEditor';
 import { MarkdownPreview, type WikilinkHandlers } from './MarkdownPreview';
+import { PortraitSlot } from './PortraitSlot';
 import { PropertyPanel } from './PropertyPanel';
 
 interface NoteViewProps {
@@ -32,6 +38,9 @@ export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
   // The preview renders only the body; the callbacks below re-split to shift
   // body-relative offsets back into full-content positions.
   const { raw, body } = splitFrontmatter(content);
+  const props = raw === null ? null : parseProperties(raw);
+  // A `portrait` property (even empty) shows the portrait box.
+  const portrait = props !== null && 'portrait' in props ? String(props.portrait ?? '') : null;
 
   const spliceBody = useCallback(
     (from: number, to: number, replacement: string) => {
@@ -83,7 +92,15 @@ export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
       <div className="note-pane preview-pane">
         {raw !== null && (
           <div className="props-wrap">
-            <PropertyPanel raw={raw} onCommit={commitProperties} />
+            <div className="props-flex">
+              <PropertyPanel data={props} onCommit={commitProperties} />
+              {portrait !== null && props !== null && (
+                <PortraitSlot
+                  fileName={portrait}
+                  onChange={(fileName) => commitProperties({ ...props, portrait: fileName })}
+                />
+              )}
+            </div>
           </div>
         )}
         {content.trim() === '' ? (

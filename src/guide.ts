@@ -13,6 +13,10 @@ or opened in any other editor, and nothing breaks.
 - **Create a note** with the **+** button, **Ctrl+N**, or the button in an empty vault.
   Type \`folder/name\` to file it in a folder — folders are created for you, and
   removed again when their last note leaves.
+- **Start from a template.** The new-note dialog offers built-in templates —
+  **Character sheet**, **Session log**, **Location** — that pre-fill the whole
+  structure, with \`{{name}}\` and \`{{date}}\` filled in. Any note you put in a
+  \`templates/\` folder becomes a template too.
 - **Rename or delete** a note by right-clicking it in the sidebar. When you rename a
   note, every \`[[wikilink]]\` in other notes that points at it is updated to match.
 - **Open** notes from the sidebar or with the quick switcher. Each note opens in a tab.
@@ -193,6 +197,10 @@ inspiration: false
 Edit values in the card or in the editor; numbers and true/false are
 recognized, comma-separated values in a list stay a list, and the block stays
 plain YAML in the file. Remove the last property and the block disappears.
+
+A \`portrait\` property adds a portrait box next to the card — drop an image on
+it (or click to pick one) and the file lands in \`attachments/\` with the
+property pointing at it.
 
 ## Tags and folder colors
 

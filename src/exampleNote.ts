@@ -14,6 +14,7 @@ ac: 15
 speed: 30 ft
 alignment: Chaotic good
 inspiration: false
+portrait:
 ---
 # Kaelith Vane
 

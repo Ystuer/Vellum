@@ -1,10 +1,10 @@
 import { useState, type KeyboardEvent } from 'react';
-import { parseProperties, type Properties } from '../../markdown/frontmatter';
+import type { Properties } from '../../markdown/frontmatter';
 import { CloseIcon } from '../icons';
 
 interface PropertyPanelProps {
-  /** Raw YAML between the fences. */
-  raw: string;
+  /** Parsed frontmatter; null when the YAML couldn't be read. */
+  data: Properties | null;
   onCommit: (data: Properties) => void;
 }
 
@@ -45,9 +45,8 @@ const isEditable = (value: unknown) =>
   typeof value !== 'object' || value === null || isScalarList(value);
 
 /** Frontmatter rendered as an editable property card (PROJECT.md §4). */
-export function PropertyPanel({ raw, onCommit }: PropertyPanelProps) {
-  const data = parseProperties(raw);
-  // Track the entry being renamed so the key input doesn't remount mid-edit.
+export function PropertyPanel({ data, onCommit }: PropertyPanelProps) {
+  // Bumped to reset a key input after an invalid rename attempt.
   const [, forceRender] = useState(0);
 
   if (data === null) {

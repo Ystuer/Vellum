@@ -16,6 +16,9 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
   the `vault/` folder next to the project. Created on first run, ignored by git.
 - **Create, rename, delete** from the sidebar — `folder/name` organizes into folders,
   which appear and disappear with their notes.
+- **Templates.** New notes can start from built-in templates — **Character sheet**,
+  **Session log**, **Location** — with `{{name}}` and `{{date}}` filled in. Notes in
+  a `templates/` folder in the vault become templates of your own.
 - **Safe saves.** Autosave as you type (Ctrl+S to force), atomic writes, and
   reload-or-overwrite protection when a file changed on disk behind the app's back.
 
@@ -24,7 +27,8 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
   right, in tabs. GitHub-flavored markdown throughout.
 - **Properties.** YAML frontmatter renders as an editable property card above the
   preview — `hp: 38` becomes a field you edit in place, and the file keeps plain
-  YAML. The structured-data layer character sheets will build on.
+  YAML. A `portrait` property adds a portrait box: drop an image on it and the
+  attachment is stored and linked automatically.
 - **Interactive checkboxes.** Click a task-list checkbox in the preview and the
   `[ ]` flips in the file — spell slots and quest logs as live trackers.
 - **Enhanced tables.** A pipe table inside a ` ```table ` fence becomes an editable
@@ -57,12 +61,19 @@ The Kaelith Vane character sheet (mock data) stays available as an example tab �
 north star for what character sheets should become. One click adds an editable
 markdown version of the sheet to your vault, enhanced inventory table included.
 
-## Not real yet
+## The character sheet, today
 
-The interactive character sheet itself still runs on mock data. Next per the
-[build order](docs/PROJECT.md#10-suggested-build-order): templates, then the first
-real character sheet built from a live note — the phase 1 milestone. Full-text
-search and the graph view come after.
+Creating a character is: **Ctrl+N → Character sheet template → fill it in.** The
+note you get combines every mechanic in the app — stats as an editable property
+card with a portrait box, ability scores/attacks/inventory as sortable editable
+tables, spell slots as clickable checkbox trackers, and a backstory that wires the
+character into the world with wikilinks. It's all one plain markdown file.
+
+The polished mock sheet (the "example" tab) remains the design reference the
+markdown sheet keeps growing toward — computed modifiers, dice rolling, and a
+dedicated sheet layout are next. After that per the
+[build order](docs/PROJECT.md#10-suggested-build-order): full-text search and the
+graph view.
 
 ## Running it
 

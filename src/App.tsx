@@ -11,6 +11,7 @@ import { TabBar, type TabDesc } from './components/TabBar';
 import { NoteView } from './components/editor/NoteView';
 import { CharacterSheet } from './components/sheet/CharacterSheet';
 import { exampleNoteContent, exampleNotePath } from './exampleNote';
+import { applyTemplate, builtinTemplates } from './templates';
 import { useTheme } from './theme';
 import { useVault } from './useVault';
 import { flattenNotes, resolveFolderColors, toNotePath, type NodeColor } from './vaultTree';
@@ -257,6 +258,24 @@ export default function App() {
     [backlinks, notes],
   );
 
+  // Built-in templates plus any notes filed under templates/ in the vault.
+  const templateOptions = useMemo(
+    () => [
+      ...builtinTemplates.map(({ id, name }) => ({ id, name })),
+      ...notes
+        .filter((note) => note.path.toLowerCase().startsWith('templates/'))
+        .map((note) => ({ id: `vault:${note.path}`, name: note.name })),
+    ],
+    [notes],
+  );
+
+  const resolveTemplate = async (templateId: string): Promise<string> => {
+    if (templateId.startsWith('vault:')) {
+      return (await api.fetchNote(templateId.slice('vault:'.length))).content;
+    }
+    return builtinTemplates.find((template) => template.id === templateId)?.content ?? '';
+  };
+
   const exampleExists = notes.some((note) => note.path === exampleNotePath);
   const addExampleNote = useCallback(async () => {
     if (!exampleExists) {
@@ -361,8 +380,11 @@ export default function App() {
           title="New note"
           submitLabel="Create"
           initialValue={modal.initialValue ?? ''}
-          onSubmit={async (path) => {
-            await vault.create(path);
+          templates={templateOptions}
+          onSubmit={async (path, templateId) => {
+            const template = await resolveTemplate(templateId);
+            const name = path.replace(/\.md$/, '').split('/').pop() ?? path;
+            await vault.create(path, applyTemplate(template, name));
             openNoteTab(path);
           }}
           onClose={() => setModal(null)}
