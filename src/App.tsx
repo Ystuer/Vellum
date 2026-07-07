@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BacklinksPanel } from './components/BacklinksPanel';
+import type { Backlink } from '../shared/types';
+import * as api from './api';
+import { BacklinksPanel, type BacklinkItem } from './components/BacklinksPanel';
 import { GuideView } from './components/GuideView';
 import { ConfirmDeleteModal, NoteNameModal } from './components/NoteModals';
 import { QuickSwitcher } from './components/QuickSwitcher';
@@ -11,7 +13,7 @@ import { CharacterSheet } from './components/sheet/CharacterSheet';
 import { exampleNoteContent, exampleNotePath } from './exampleNote';
 import { useTheme } from './theme';
 import { useVault } from './useVault';
-import { flattenNotes } from './vaultTree';
+import { flattenNotes, toNotePath } from './vaultTree';
 
 // Tabs are lightweight references; only the active note is held in memory
 // (useVault flushes and reloads when the active tab changes).
@@ -20,7 +22,7 @@ type TabItem = { kind: 'demo' } | { kind: 'guide' } | { kind: 'note'; path: stri
 const tabId = (tab: TabItem) => (tab.kind === 'note' ? `note:${tab.path}` : tab.kind);
 
 type Modal =
-  | { kind: 'create' }
+  | { kind: 'create'; initialValue?: string }
   | { kind: 'rename'; path: string }
   | { kind: 'delete'; path: string }
   | null;
@@ -134,7 +136,80 @@ export default function App() {
     closeTab(`note:${path}`);
   };
 
+  // Wikilink navigation: resolve by note name or vault path (case-insensitive,
+  // matching the server's rename semantics); clicking a broken link creates it.
+  const resolveWikilink = useCallback(
+    (target: string) => {
+      const lower = target.toLowerCase();
+      const match = notes.find(
+        (note) => note.name.toLowerCase() === lower || note.path.toLowerCase() === `${lower}.md`,
+      );
+      return match?.path ?? null;
+    },
+    [notes],
+  );
+
   const { create } = vault;
+  const onWikilinkClick = useCallback(
+    (target: string) => {
+      const existing = resolveWikilink(target);
+      if (existing !== null) {
+        openNoteTab(existing);
+        return;
+      }
+      void (async () => {
+        const path = toNotePath(target);
+        if (path === '') return;
+        try {
+          await create(path, '');
+          openNoteTab(path);
+        } catch {
+          // Invalid name or server refusal — the create dialog shows the error.
+          setModal({ kind: 'create', initialValue: target });
+        }
+      })();
+    },
+    [resolveWikilink, openNoteTab, create],
+  );
+
+  const wikilinks = useMemo(
+    () => ({ resolveWikilink, onWikilinkClick }),
+    [resolveWikilink, onWikilinkClick],
+  );
+
+  // Backlinks for the open note; refetched when the note or the tree changes.
+  const [backlinks, setBacklinks] = useState<Backlink[]>([]);
+  const openPath = vault.open?.path ?? null;
+  useEffect(() => {
+    if (openPath === null) {
+      setBacklinks([]);
+      return;
+    }
+    let cancelled = false;
+    api
+      .fetchBacklinks(openPath)
+      .then(({ backlinks: found }) => {
+        if (!cancelled) setBacklinks(found);
+      })
+      .catch((err: unknown) => {
+        // Non-critical decoration; log and show none rather than block the note.
+        console.error('backlinks fetch failed', err);
+        if (!cancelled) setBacklinks([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [openPath, vault.vault]);
+
+  const backlinkItems: BacklinkItem[] = useMemo(
+    () =>
+      backlinks.map((link) => ({
+        ...link,
+        color: notes.find((note) => note.path === link.path)?.color ?? 'blue',
+      })),
+    [backlinks, notes],
+  );
+
   const exampleExists = notes.some((note) => note.path === exampleNotePath);
   const addExampleNote = useCallback(async () => {
     if (!exampleExists) {
@@ -179,12 +254,12 @@ export default function App() {
           />
           {activeTab?.kind === 'note' ? (
             vault.open && vault.open.path === activeTab.path ? (
-              <NoteView note={vault.open} onChange={vault.edit} />
+              <NoteView note={vault.open} onChange={vault.edit} wikilinks={wikilinks} />
             ) : (
               <div className="note-loading" />
             )
           ) : activeTab?.kind === 'guide' ? (
-            <GuideView />
+            <GuideView wikilinks={wikilinks} />
           ) : activeTab?.kind === 'demo' ? (
             <div className="note-scroll">
               <div className="demo-banner">
@@ -209,12 +284,15 @@ export default function App() {
           <StatusBar
             kind={viewKind}
             note={vault.open}
+            backlinksCount={backlinks.length}
             onReload={() => void vault.reloadNote()}
             onOverwrite={vault.overwrite}
           />
         </main>
         <BacklinksPanel
           mode={viewKind === 'demo' ? 'demo' : viewKind === 'note' ? 'note' : 'idle'}
+          backlinks={backlinkItems}
+          onOpen={openNoteTab}
         />
       </div>
 
@@ -229,7 +307,7 @@ export default function App() {
         <NoteNameModal
           title="New note"
           submitLabel="Create"
-          initialValue=""
+          initialValue={modal.initialValue ?? ''}
           onSubmit={async (path) => {
             await vault.create(path);
             openNoteTab(path);

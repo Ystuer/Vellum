@@ -5,11 +5,12 @@ export type ViewKind = 'note' | 'demo' | 'guide' | 'none';
 interface StatusBarProps {
   kind: ViewKind;
   note: OpenNote | null; // set when kind is 'note'
+  backlinksCount: number;
   onReload: () => void;
   onOverwrite: () => void;
 }
 
-export function StatusBar({ kind, note, onReload, onOverwrite }: StatusBarProps) {
+export function StatusBar({ kind, note, backlinksCount, onReload, onOverwrite }: StatusBarProps) {
   if (kind === 'demo') {
     return (
       <div className="statusbar">
@@ -43,6 +44,7 @@ export function StatusBar({ kind, note, onReload, onOverwrite }: StatusBarProps)
     <div className="statusbar">
       <span>{note.path}</span>
       <span className="statusbar-spacer" />
+      <span>{backlinksCount === 1 ? '1 backlink' : `${backlinksCount} backlinks`}</span>
       {note.saveState === 'saved' && <span className="saved">saved</span>}
       {note.saveState === 'saving' && <span>saving…</span>}
       {note.saveState === 'unsaved' && <span>unsaved · Ctrl+S</span>}

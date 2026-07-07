@@ -11,6 +11,20 @@ const stripExt = (path: string) => path.replace(/\.md$/, '');
 const baseName = (path: string) => stripExt(path).split('/').pop() ?? '';
 const sameTarget = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
+/** True when `content` contains a wikilink resolving to `notePath`, and the
+ *  index of the first such link (for snippet extraction). */
+export function findFirstLinkTo(content: string, notePath: string): number | null {
+  const name = baseName(notePath);
+  const full = stripExt(notePath);
+  for (const match of content.matchAll(WIKILINK)) {
+    const inner = match[2];
+    const tailStart = inner.search(/[#|]/);
+    const target = (tailStart === -1 ? inner : inner.slice(0, tailStart)).trim();
+    if (sameTarget(target, name) || sameTarget(target, full)) return match.index ?? null;
+  }
+  return null;
+}
+
 /**
  * Update every wikilink in `content` that points at `oldPath` to point at
  * `newPath` instead. Name-style links stay name-style, path-style links stay

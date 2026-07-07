@@ -32,6 +32,12 @@ export interface SaveResult {
   mtimeMs: number;
 }
 
+export interface Backlink {
+  path: string;
+  name: string;
+  snippet: string;
+}
+
 export interface ApiErrorBody {
   error: string;
 }

@@ -4,8 +4,8 @@
 import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import type { VaultNode } from '../shared/types.ts';
-import { rewriteWikilinks } from './wikilinks.ts';
+import type { Backlink, VaultNode } from '../shared/types.ts';
+import { findFirstLinkTo, rewriteWikilinks } from './wikilinks.ts';
 
 export class VaultError extends Error {
   status: number;
@@ -222,6 +222,38 @@ async function walkMarkdownFiles(dir: string): Promise<string[]> {
     else if (entry.isFile() && entry.name.endsWith('.md')) files.push(entryPath);
   }
   return files;
+}
+
+/** Every note containing a wikilink to `relPath`, with a one-line snippet. */
+export async function findBacklinks(vaultDir: string, relPath: string): Promise<Backlink[]> {
+  resolveNotePath(vaultDir, relPath); // validate before scanning
+  const backlinks: Backlink[] = [];
+  for (const file of await walkMarkdownFiles(vaultDir)) {
+    const linkRelPath = path.relative(vaultDir, file).split(path.sep).join('/');
+    if (linkRelPath === relPath) continue;
+    const content = await fs.readFile(file, 'utf8');
+    const index = findFirstLinkTo(content, relPath);
+    if (index === null) continue;
+    backlinks.push({
+      path: linkRelPath,
+      name: linkRelPath.replace(/\.md$/, '').split('/').pop() ?? linkRelPath,
+      snippet: snippetAround(content, index),
+    });
+  }
+  return backlinks;
+}
+
+// The line containing the link, trimmed to a readable length around it.
+function snippetAround(content: string, index: number): string {
+  const lineStart = content.lastIndexOf('\n', index) + 1;
+  const lineEndRaw = content.indexOf('\n', index);
+  const lineEnd = lineEndRaw === -1 ? content.length : lineEndRaw;
+  const line = content.slice(lineStart, lineEnd).trim();
+  if (line.length <= 140) return line;
+  const offset = index - lineStart;
+  const from = Math.max(0, offset - 60);
+  const to = Math.min(line.length, offset + 80);
+  return `${from > 0 ? '…' : ''}${line.slice(from, to).trim()}${to < line.length ? '…' : ''}`;
 }
 
 export async function deleteNote(vaultDir: string, relPath: string): Promise<void> {

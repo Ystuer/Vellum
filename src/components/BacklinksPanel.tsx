@@ -1,34 +1,67 @@
 import type { CSSProperties } from 'react';
-import { backlinks } from '../data';
+import { backlinks as demoBacklinks } from '../data';
+import type { NodeColor } from '../vaultTree';
 
 const dotColor = (color: string): CSSProperties =>
   ({ '--dot-color': `var(--c-${color})` }) as CSSProperties;
 
-interface BacklinksPanelProps {
-  // The example character sheet still shows its mock backlinks; real notes get
-  // an empty state until the wikilink index exists (PROJECT.md phase 1, step 2).
-  mode: 'demo' | 'note' | 'idle';
+export interface BacklinkItem {
+  path: string;
+  name: string;
+  snippet: string;
+  color: NodeColor;
 }
 
-export function BacklinksPanel({ mode }: BacklinksPanelProps) {
-  if (mode !== 'demo') {
+interface BacklinksPanelProps {
+  // 'demo' keeps the mock cards for the example character sheet.
+  mode: 'demo' | 'note' | 'idle';
+  backlinks: BacklinkItem[];
+  onOpen: (path: string) => void;
+}
+
+export function BacklinksPanel({ mode, backlinks, onOpen }: BacklinksPanelProps) {
+  if (mode === 'idle') {
     return (
       <aside className="backlinks">
         <div className="pane-title">Linked mentions</div>
-        <div className="empty-hint">
-          {mode === 'note'
-            ? 'No backlinks yet. Mentions appear here when other notes link to this one with [[wikilinks]].'
-            : 'Open a note to see its linked mentions.'}
+        <div className="empty-hint">Open a note to see its linked mentions.</div>
+      </aside>
+    );
+  }
+
+  if (mode === 'note') {
+    return (
+      <aside className="backlinks">
+        <div className="pane-title">
+          Linked mentions{backlinks.length > 0 ? ` · ${backlinks.length}` : ''}
         </div>
+        {backlinks.length === 0 ? (
+          <div className="empty-hint">
+            No backlinks yet. Mentions appear here when other notes link to this one with
+            [[wikilinks]].
+          </div>
+        ) : (
+          <div className="backlink-list">
+            {backlinks.map((link) => (
+              <button key={link.path} className="backlink-card" onClick={() => onOpen(link.path)}>
+                <div className="backlink-title">
+                  <span className="dot" style={dotColor(link.color)} />
+                  {link.name}
+                </div>
+                <div className="backlink-snippet">{link.snippet}</div>
+              </button>
+            ))}
+          </div>
+        )}
       </aside>
     );
   }
 
   return (
     <aside className="backlinks">
-      <div className="pane-title">Linked mentions · {backlinks.length}</div>
+      <div className="pane-title">Linked mentions · {demoBacklinks.length}</div>
       <div className="backlink-list">
-        {backlinks.map((link) => (
+        {demoBacklinks.map((link) => (
           <div key={link.note} className="backlink-card">
             <div className="backlink-title">
               <span className="dot" style={dotColor(link.color)} />

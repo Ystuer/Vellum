@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import * as api from '../api';
 import { toNotePath } from '../vaultTree';
 
 interface NoteNameModalProps {
@@ -78,6 +79,23 @@ interface ConfirmDeleteModalProps {
 export function ConfirmDeleteModal({ path, onConfirm, onClose }: ConfirmDeleteModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [linkedFrom, setLinkedFrom] = useState(0);
+
+  // Warn when other notes still link here (their wikilinks would break).
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .fetchBacklinks(path)
+      .then(({ backlinks }) => {
+        if (!cancelled) setLinkedFrom(backlinks.length);
+      })
+      .catch(() => {
+        // The warning is best-effort; deleting still works without it.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [path]);
 
   const confirm = async () => {
     setBusy(true);
@@ -97,6 +115,12 @@ export function ConfirmDeleteModal({ path, onConfirm, onClose }: ConfirmDeleteMo
         <p className="modal-text">
           Delete “{path}”? The file is removed from the vault folder.
         </p>
+        {linkedFrom > 0 && (
+          <div className="modal-error">
+            {linkedFrom === 1 ? '1 note links' : `${linkedFrom} notes link`} to this note —
+            those wikilinks will break.
+          </div>
+        )}
         {error !== null && <div className="modal-error">{error}</div>}
         <div className="modal-actions">
           <button

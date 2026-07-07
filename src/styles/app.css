@@ -1659,3 +1659,23 @@ button.tab-close:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+/* Wikilinks in the preview + clickable backlink cards */
+
+.wikilink.broken {
+  color: var(--text-3);
+  border-bottom: 1px dashed var(--text-3);
+}
+
+.wikilink.broken:hover {
+  color: var(--text-2);
+  border-bottom-color: var(--text-2);
+}
+
+button.backlink-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}

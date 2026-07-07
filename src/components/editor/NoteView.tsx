@@ -1,14 +1,15 @@
 import type { OpenNote } from '../../useVault';
 import { MarkdownEditor } from './MarkdownEditor';
-import { MarkdownPreview } from './MarkdownPreview';
+import { MarkdownPreview, type WikilinkHandlers } from './MarkdownPreview';
 
 interface NoteViewProps {
   note: OpenNote;
   onChange: (content: string) => void;
+  wikilinks: WikilinkHandlers;
 }
 
 /** Split pane: raw markdown on the left, rendered preview on the right. */
-export function NoteView({ note, onChange }: NoteViewProps) {
+export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
   // Opening the note itself failed (deleted or renamed outside the app).
   if (note.saveState === 'error' && note.mtimeMs === 0) {
     return (
@@ -28,7 +29,7 @@ export function NoteView({ note, onChange }: NoteViewProps) {
         {note.content.trim() === '' ? (
           <div className="preview-empty">The preview appears as you write.</div>
         ) : (
-          <MarkdownPreview markdown={note.content} />
+          <MarkdownPreview markdown={note.content} wikilinks={wikilinks} />
         )}
       </div>
     </div>

@@ -140,7 +140,12 @@ Notes are plain text, so emoji work everywhere and travel with the file:
 
 ## Wikilinks
 
-\`[[Note name]]\` is how notes will connect to each other. Renaming already keeps
-these links up to date across the vault; clickable navigation and the backlinks
-panel are the next step on the roadmap.
+Connect notes by writing \`[[Note name]]\` — in the preview it becomes a link.
+\`[[Note name|shown text]]\` displays custom text instead. Clicking a link jumps
+to that note; a dashed link means the note doesn't exist yet, and clicking it
+creates the note on the spot.
+
+The panel on the right lists **linked mentions**: every note that links to the
+one you're reading. Renaming a note keeps all wikilinks pointing at it up to
+date, and deleting warns you when other notes still link there.
 `;

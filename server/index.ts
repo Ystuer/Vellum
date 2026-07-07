@@ -7,7 +7,16 @@ import * as path from 'node:path';
 import { Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { NoteContent, SaveResult, VaultInfo } from '../shared/types.ts';
-import { createNote, deleteNote, listTree, readNote, renameNote, VaultError, writeNote } from './vault.ts';
+import {
+  createNote,
+  deleteNote,
+  findBacklinks,
+  listTree,
+  readNote,
+  renameNote,
+  VaultError,
+  writeNote,
+} from './vault.ts';
 
 const PORT = 5175;
 const HOST = '127.0.0.1';
@@ -123,6 +132,11 @@ app.post('/api/rename', async (c) => {
     requireString(body, 'newPath'),
   );
   return c.json({ ok: true, ...result });
+});
+
+app.get('/api/backlinks', async (c) => {
+  const relPath = c.req.query('path') ?? '';
+  return c.json({ backlinks: await findBacklinks(vaultDir, relPath) });
 });
 
 app.delete('/api/note', async (c) => {

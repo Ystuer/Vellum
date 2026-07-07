@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   createNote,
   deleteNote,
+  findBacklinks,
   listTree,
   readNote,
   renameNote,
@@ -166,6 +167,33 @@ describe('note operations', () => {
     await deleteNote(vaultDir, 'note.md');
     await expect(readNote(vaultDir, 'note.md')).rejects.toMatchObject({ status: 404 });
     await expect(deleteNote(vaultDir, 'note.md')).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('findBacklinks', () => {
+  it('finds notes linking by name or path, with a snippet; ignores self-links', async () => {
+    await createNote(vaultDir, '01 Characters/Kaelith Vane.md', 'I am [[Kaelith Vane]].');
+    await createNote(vaultDir, 'Session 12.md', 'Then [[Kaelith Vane|Kael]] scouted ahead.');
+    await createNote(vaultDir, 'Thornwick.md', 'Home of [[01 Characters/Kaelith Vane]].');
+    await createNote(vaultDir, 'Unrelated.md', 'Links to [[Wren Tallow]] only.');
+
+    const backlinks = await findBacklinks(vaultDir, '01 Characters/Kaelith Vane.md');
+    expect(backlinks.map((b) => b.path).sort()).toEqual(['Session 12.md', 'Thornwick.md']);
+    expect(backlinks.find((b) => b.path === 'Session 12.md')?.snippet).toBe(
+      'Then [[Kaelith Vane|Kael]] scouted ahead.',
+    );
+    expect(backlinks.every((b) => b.name === b.path.replace(/\.md$/, ''))).toBe(true);
+  });
+
+  it('returns an empty list when nothing links to the note', async () => {
+    await createNote(vaultDir, 'Lonely.md', 'No one links here.');
+    expect(await findBacklinks(vaultDir, 'Lonely.md')).toEqual([]);
+  });
+
+  it('rejects traversal attempts before scanning', async () => {
+    await expect(findBacklinks(vaultDir, '../outside.md')).rejects.toMatchObject({
+      status: 400,
+    });
   });
 });
 
