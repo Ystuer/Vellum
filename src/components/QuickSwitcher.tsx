@@ -1,9 +1,12 @@
 import { useState, type CSSProperties, type KeyboardEvent } from 'react';
+import type { TagInfo } from '../../shared/types';
 import type { FlatNote } from '../vaultTree';
 import { SearchIcon } from './icons';
 
 interface QuickSwitcherProps {
   notes: FlatNote[];
+  tags: TagInfo[];
+  initialQuery: string;
   onSelect: (path: string) => void;
   onClose: () => void;
 }
@@ -11,11 +14,22 @@ interface QuickSwitcherProps {
 const dotColor = (color: string): CSSProperties =>
   ({ '--dot-color': `var(--c-${color})` }) as CSSProperties;
 
-export function QuickSwitcher({ notes, onSelect, onClose }: QuickSwitcherProps) {
-  const [query, setQuery] = useState('');
+export function QuickSwitcher({ notes, tags, initialQuery, onSelect, onClose }: QuickSwitcherProps) {
+  const [query, setQuery] = useState(initialQuery);
   const [highlighted, setHighlighted] = useState(0);
   const needle = query.trim().toLowerCase();
-  const results = notes.filter((note) => note.name.toLowerCase().includes(needle));
+
+  // A leading # searches by tag instead of by note name.
+  let results: FlatNote[];
+  if (needle.startsWith('#')) {
+    const tagNeedle = needle.slice(1);
+    const tagged = new Set(
+      tags.filter((tag) => tag.name.startsWith(tagNeedle)).flatMap((tag) => tag.notes),
+    );
+    results = notes.filter((note) => tagged.has(note.path));
+  } else {
+    results = notes.filter((note) => note.name.toLowerCase().includes(needle));
+  }
   const highlightIndex = Math.min(highlighted, Math.max(results.length - 1, 0));
 
   const select = (path: string) => {
@@ -43,7 +57,7 @@ export function QuickSwitcher({ notes, onSelect, onClose }: QuickSwitcherProps) 
           <SearchIcon size={14} />
           <input
             className="switcher-input"
-            placeholder="Jump to a note…"
+            placeholder="Jump to a note… (# searches tags)"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);

@@ -3,14 +3,6 @@
 
 export type ColorKey = 'blue' | 'green' | 'amber' | 'violet';
 
-export const tags = [
-  { name: 'pc', count: 4 },
-  { name: 'npc', count: 11 },
-  { name: 'location', count: 7 },
-  { name: 'faction', count: 3 },
-  { name: 'quest', count: 5 },
-];
-
 /* Character */
 
 export const characterProps = [

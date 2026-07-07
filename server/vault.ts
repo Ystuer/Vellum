@@ -4,7 +4,8 @@
 import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import type { Backlink, VaultNode } from '../shared/types.ts';
+import type { Backlink, TagInfo, VaultNode } from '../shared/types.ts';
+import { extractTags } from './tags.ts';
 import { findFirstLinkTo, rewriteWikilinks } from './wikilinks.ts';
 
 export class VaultError extends Error {
@@ -144,7 +145,7 @@ export async function writeNote(
   return { mtimeMs: (await fs.stat(file)).mtimeMs };
 }
 
-async function writeFileAtomic(file: string, content: string): Promise<void> {
+export async function writeFileAtomic(file: string, content: string): Promise<void> {
   const tmp = `${file}.${randomBytes(6).toString('hex')}.tmp`;
   try {
     await fs.writeFile(tmp, content, 'utf8');
@@ -254,6 +255,22 @@ function snippetAround(content: string, index: number): string {
   const from = Math.max(0, offset - 60);
   const to = Math.min(line.length, offset + 80);
   return `${from > 0 ? '…' : ''}${line.slice(from, to).trim()}${to < line.length ? '…' : ''}`;
+}
+
+/** All #tags in the vault with the notes that carry them, most-used first. */
+export async function collectTags(vaultDir: string): Promise<TagInfo[]> {
+  const byTag = new Map<string, string[]>();
+  for (const file of await walkMarkdownFiles(vaultDir)) {
+    const relPath = path.relative(vaultDir, file).split(path.sep).join('/');
+    for (const tag of extractTags(await fs.readFile(file, 'utf8'))) {
+      const notes = byTag.get(tag) ?? [];
+      notes.push(relPath);
+      byTag.set(tag, notes);
+    }
+  }
+  return [...byTag.entries()]
+    .map(([name, notes]) => ({ name, count: notes.length, notes }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
 export async function deleteNote(vaultDir: string, relPath: string): Promise<void> {

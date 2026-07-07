@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
-import type { VaultNode } from '../../shared/types';
-import { tags } from '../data';
+import { NODE_COLORS, type TagInfo, type VaultNode } from '../../shared/types';
 import { topLevelColor, type NodeColor } from '../vaultTree';
 import { BookIcon, FolderIcon, PlusIcon, SearchIcon } from './icons';
 
@@ -10,6 +9,8 @@ interface SidebarProps {
   loading: boolean;
   loadError: string | null;
   activePath: string | null;
+  folderColors: Record<string, NodeColor>;
+  tags: TagInfo[];
   onOpenNote: (path: string) => void;
   onOpenSwitcher: () => void;
   onNewNote: () => void;
@@ -17,16 +18,19 @@ interface SidebarProps {
   onAddExample: () => void;
   onRenameNote: (path: string) => void;
   onDeleteNote: (path: string) => void;
+  onSetFolderColor: (folder: string, color: NodeColor) => void;
+  onTagClick: (tag: string) => void;
 }
 
 const nodeColor = (color: string): CSSProperties =>
   ({ '--node-color': `var(--c-${color})` }) as CSSProperties;
 
-interface MenuState {
-  x: number;
-  y: number;
-  path: string;
-}
+const dotColor = (color: string): CSSProperties =>
+  ({ '--dot-color': `var(--c-${color})` }) as CSSProperties;
+
+type MenuState =
+  | { x: number; y: number; kind: 'file'; path: string }
+  | { x: number; y: number; kind: 'folder'; name: string };
 
 interface TreeItemsProps {
   nodes: VaultNode[];
@@ -35,9 +39,18 @@ interface TreeItemsProps {
   activePath: string | null;
   onOpenNote: (path: string) => void;
   onFileMenu: (e: MouseEvent, path: string) => void;
+  onFolderMenu: (e: MouseEvent, name: string) => void;
 }
 
-function TreeItems({ nodes, depth, color, activePath, onOpenNote, onFileMenu }: TreeItemsProps) {
+function TreeItems({
+  nodes,
+  depth,
+  color,
+  activePath,
+  onOpenNote,
+  onFileMenu,
+  onFolderMenu,
+}: TreeItemsProps) {
   return (
     <>
       {nodes.map((node) =>
@@ -46,6 +59,10 @@ function TreeItems({ nodes, depth, color, activePath, onOpenNote, onFileMenu }: 
             <div
               className="tree-folder"
               style={{ ...nodeColor(color), paddingLeft: 8 + depth * 14 }}
+              onContextMenu={
+                // Colors are configured per top-level folder; children inherit.
+                depth === 0 ? (e) => onFolderMenu(e, node.name) : undefined
+              }
             >
               <FolderIcon />
               <span>{node.name}</span>
@@ -57,6 +74,7 @@ function TreeItems({ nodes, depth, color, activePath, onOpenNote, onFileMenu }: 
               activePath={activePath}
               onOpenNote={onOpenNote}
               onFileMenu={onFileMenu}
+              onFolderMenu={onFolderMenu}
             />
           </Fragment>
         ) : (
@@ -81,6 +99,8 @@ export function Sidebar({
   loading,
   loadError,
   activePath,
+  folderColors,
+  tags,
   onOpenNote,
   onOpenSwitcher,
   onNewNote,
@@ -88,6 +108,8 @@ export function Sidebar({
   onAddExample,
   onRenameNote,
   onDeleteNote,
+  onSetFolderColor,
+  onTagClick,
 }: SidebarProps) {
   const [menu, setMenu] = useState<MenuState | null>(null);
 
@@ -102,7 +124,12 @@ export function Sidebar({
 
   const openFileMenu = (e: MouseEvent, path: string) => {
     e.preventDefault();
-    setMenu({ x: e.clientX, y: e.clientY, path });
+    setMenu({ x: e.clientX, y: e.clientY, kind: 'file', path });
+  };
+
+  const openFolderMenu = (e: MouseEvent, name: string) => {
+    e.preventDefault();
+    setMenu({ x: e.clientX, y: e.clientY, kind: 'folder', name });
   };
 
   return (
@@ -153,10 +180,11 @@ export function Sidebar({
               key={node.path}
               nodes={[node]}
               depth={0}
-              color={topLevelColor(i)}
+              color={folderColors[node.name] ?? topLevelColor(i)}
               activePath={activePath}
               onOpenNote={onOpenNote}
               onFileMenu={openFileMenu}
+              onFolderMenu={openFolderMenu}
             />
           ))
         )}
@@ -164,14 +192,18 @@ export function Sidebar({
 
       <div className="tag-pane">
         <div className="pane-title">Tags</div>
-        <div className="tag-list">
-          {tags.map((tag) => (
-            <span key={tag.name} className="tag-chip">
-              #{tag.name}
-              <span className="tag-count">{tag.count}</span>
-            </span>
-          ))}
-        </div>
+        {tags.length === 0 ? (
+          <div className="empty-hint">No tags yet. Write #tags anywhere in a note.</div>
+        ) : (
+          <div className="tag-list">
+            {tags.map((tag) => (
+              <button key={tag.name} className="tag-chip" onClick={() => onTagClick(tag.name)}>
+                #{tag.name}
+                <span className="tag-count">{tag.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {menu && (
@@ -184,24 +216,42 @@ export function Sidebar({
           }}
         >
           <div className="context-menu" style={{ left: menu.x, top: menu.y }}>
-            <button
-              className="context-item"
-              onClick={() => {
-                setMenu(null);
-                onRenameNote(menu.path);
-              }}
-            >
-              Rename…
-            </button>
-            <button
-              className="context-item danger"
-              onClick={() => {
-                setMenu(null);
-                onDeleteNote(menu.path);
-              }}
-            >
-              Delete
-            </button>
+            {menu.kind === 'file' ? (
+              <>
+                <button
+                  className="context-item"
+                  onClick={() => {
+                    setMenu(null);
+                    onRenameNote(menu.path);
+                  }}
+                >
+                  Rename…
+                </button>
+                <button
+                  className="context-item danger"
+                  onClick={() => {
+                    setMenu(null);
+                    onDeleteNote(menu.path);
+                  }}
+                >
+                  Delete
+                </button>
+              </>
+            ) : (
+              NODE_COLORS.map((color) => (
+                <button
+                  key={color}
+                  className="context-item"
+                  onClick={() => {
+                    setMenu(null);
+                    onSetFolderColor(menu.name, color);
+                  }}
+                >
+                  <span className="dot" style={dotColor(color)} />
+                  {color[0].toUpperCase() + color.slice(1)}
+                </button>
+              ))
+            )}
           </div>
         </div>
       )}

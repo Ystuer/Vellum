@@ -1,14 +1,26 @@
 // Pure helpers for presenting the vault tree: color assignment and flattening.
 
-import type { VaultNode } from '../shared/types';
+import { NODE_COLORS, type NodeColor, type VaultNode } from '../shared/types';
 
-// Until per-folder color config exists (PROJECT.md §3.4), each top-level
-// folder gets a stable color from the preset palette; children inherit it.
-export type NodeColor = 'blue' | 'green' | 'amber' | 'violet' | 'rose';
+export type { NodeColor } from '../shared/types';
 
-const palette: NodeColor[] = ['blue', 'green', 'amber', 'violet', 'rose'];
+export const topLevelColor = (index: number): NodeColor =>
+  NODE_COLORS[index % NODE_COLORS.length];
 
-export const topLevelColor = (index: number): NodeColor => palette[index % palette.length];
+/**
+ * Effective color per top-level node name: the configured color when set,
+ * otherwise a stable default from the palette by position.
+ */
+export function resolveFolderColors(
+  tree: VaultNode[],
+  configured: Record<string, NodeColor>,
+): Record<string, NodeColor> {
+  const colors: Record<string, NodeColor> = {};
+  tree.forEach((node, i) => {
+    colors[node.name] = configured[node.name] ?? topLevelColor(i);
+  });
+  return colors;
+}
 
 export interface FlatNote {
   path: string;
@@ -28,7 +40,10 @@ export function toNotePath(input: string): string {
   return trimmed.endsWith('.md') ? trimmed : `${trimmed}.md`;
 }
 
-export function flattenNotes(tree: VaultNode[]): FlatNote[] {
+export function flattenNotes(
+  tree: VaultNode[],
+  folderColors: Record<string, NodeColor>,
+): FlatNote[] {
   const notes: FlatNote[] = [];
   const walk = (nodes: VaultNode[], folder: string, color: NodeColor) => {
     for (const node of nodes) {
@@ -37,7 +52,7 @@ export function flattenNotes(tree: VaultNode[]): FlatNote[] {
     }
   };
   tree.forEach((node, i) => {
-    const color = topLevelColor(i);
+    const color = folderColors[node.name] ?? topLevelColor(i);
     if (node.kind === 'folder') walk(node.children, node.path, color);
     else notes.push({ path: node.path, name: node.name, folder: '', color });
   });

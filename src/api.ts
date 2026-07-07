@@ -1,6 +1,14 @@
 // Typed client for the vault file server (server/index.ts).
 
-import type { ApiErrorBody, Backlink, NoteContent, SaveResult, VaultInfo } from '../shared/types';
+import type {
+  ApiErrorBody,
+  Backlink,
+  NoteContent,
+  SaveResult,
+  TagInfo,
+  VaultConfig,
+  VaultInfo,
+} from '../shared/types';
 
 export class ApiError extends Error {
   status: number;
@@ -60,3 +68,10 @@ export const deleteNote = (path: string) =>
 
 export const fetchBacklinks = (path: string) =>
   request<{ backlinks: Backlink[] }>(`/api/backlinks?path=${encodeURIComponent(path)}`);
+
+export const fetchConfig = () => request<VaultConfig>('/api/config');
+
+export const saveConfig = (config: VaultConfig) =>
+  request<{ ok: true }>('/api/config', { ...json(config), method: 'PUT' });
+
+export const fetchTags = () => request<{ tags: TagInfo[] }>('/api/tags');

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Backlink } from '../shared/types';
+import type { Backlink, TagInfo, VaultConfig } from '../shared/types';
 import * as api from './api';
 import { BacklinksPanel, type BacklinkItem } from './components/BacklinksPanel';
 import { GuideView } from './components/GuideView';
@@ -13,7 +13,7 @@ import { CharacterSheet } from './components/sheet/CharacterSheet';
 import { exampleNoteContent, exampleNotePath } from './exampleNote';
 import { useTheme } from './theme';
 import { useVault } from './useVault';
-import { flattenNotes, toNotePath } from './vaultTree';
+import { flattenNotes, resolveFolderColors, toNotePath, type NodeColor } from './vaultTree';
 
 // Tabs are lightweight references; only the active note is held in memory
 // (useVault flushes and reloads when the active tab changes).
@@ -30,16 +30,63 @@ type Modal =
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const vault = useVault();
-  const [switcherOpen, setSwitcherOpen] = useState(false);
+  // null = closed; otherwise the switcher's starting query ('' or '#tag').
+  const [switcherQuery, setSwitcherQuery] = useState<string | null>(null);
   const [modal, setModal] = useState<Modal>(null);
   const [tabs, setTabs] = useState<TabItem[]>([{ kind: 'demo' }]);
   const [activeId, setActiveId] = useState<string | null>('demo');
 
   const { openNote, closeNote, saveNow } = vault;
 
+  // Vault config (folder colors) — loaded once, saved optimistically.
+  const [config, setConfig] = useState<VaultConfig>({ folderColors: {} });
+  useEffect(() => {
+    api.fetchConfig().then(setConfig).catch((err: unknown) => {
+      console.error('config fetch failed', err);
+    });
+  }, []);
+
+  const folderColors = useMemo(
+    () => resolveFolderColors(vault.vault?.tree ?? [], config.folderColors),
+    [vault.vault, config.folderColors],
+  );
+
+  const setFolderColor = useCallback(
+    (folder: string, color: NodeColor) => {
+      const previous = config;
+      const next: VaultConfig = {
+        folderColors: { ...config.folderColors, [folder]: color },
+      };
+      setConfig(next);
+      api.saveConfig(next).catch((err: unknown) => {
+        console.error('config save failed', err);
+        setConfig(previous);
+      });
+    },
+    [config],
+  );
+
+  // Tag index — refreshed when the tree changes or the open note is saved.
+  const [tags, setTags] = useState<TagInfo[]>([]);
+  const openMtime = vault.open?.mtimeMs ?? 0;
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .fetchTags()
+      .then(({ tags: found }) => {
+        if (!cancelled) setTags(found);
+      })
+      .catch((err: unknown) => {
+        console.error('tags fetch failed', err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [vault.vault, openMtime]);
+
   const notes = useMemo(
-    () => (vault.vault ? flattenNotes(vault.vault.tree) : []),
-    [vault.vault],
+    () => (vault.vault ? flattenNotes(vault.vault.tree, folderColors) : []),
+    [vault.vault, folderColors],
   );
 
   const activeTab = tabs.find((tab) => tabId(tab) === activeId) ?? null;
@@ -94,7 +141,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
         e.preventDefault();
-        setSwitcherOpen(true);
+        setSwitcherQuery('');
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
         e.preventDefault();
         setModal({ kind: 'create' });
@@ -102,7 +149,7 @@ export default function App() {
         e.preventDefault();
         void saveNow();
       } else if (e.key === 'Escape') {
-        setSwitcherOpen(false);
+        setSwitcherQuery(null);
         setModal(null);
       }
     };
@@ -232,13 +279,17 @@ export default function App() {
           loading={vault.vault === null && vault.vaultError === null}
           loadError={vault.vaultError}
           activePath={activeTab?.kind === 'note' ? activeTab.path : null}
+          folderColors={folderColors}
+          tags={tags}
           onOpenNote={openNoteTab}
-          onOpenSwitcher={() => setSwitcherOpen(true)}
+          onOpenSwitcher={() => setSwitcherQuery('')}
           onNewNote={() => setModal({ kind: 'create' })}
           onOpenGuide={() => openAuxTab('guide')}
           onAddExample={() => void addExampleNote()}
           onRenameNote={(path) => setModal({ kind: 'rename', path })}
           onDeleteNote={(path) => setModal({ kind: 'delete', path })}
+          onSetFolderColor={setFolderColor}
+          onTagClick={(tag) => setSwitcherQuery(`#${tag}`)}
         />
         <main className="editor">
           <TabBar
@@ -296,11 +347,13 @@ export default function App() {
         />
       </div>
 
-      {switcherOpen && (
+      {switcherQuery !== null && (
         <QuickSwitcher
           notes={notes}
+          tags={tags}
+          initialQuery={switcherQuery}
           onSelect={openNoteTab}
-          onClose={() => setSwitcherOpen(false)}
+          onClose={() => setSwitcherQuery(null)}
         />
       )}
       {modal?.kind === 'create' && (

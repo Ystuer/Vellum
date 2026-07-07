@@ -7,7 +7,9 @@ import * as path from 'node:path';
 import { Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { NoteContent, SaveResult, VaultInfo } from '../shared/types.ts';
+import { parseConfig, readConfig, writeConfig } from './config.ts';
 import {
+  collectTags,
   createNote,
   deleteNote,
   findBacklinks,
@@ -133,6 +135,16 @@ app.post('/api/rename', async (c) => {
   );
   return c.json({ ok: true, ...result });
 });
+
+app.get('/api/config', async (c) => c.json(await readConfig(vaultDir)));
+
+app.put('/api/config', async (c) => {
+  const config = parseConfig(await jsonBody(c));
+  await writeConfig(vaultDir, config);
+  return c.json({ ok: true });
+});
+
+app.get('/api/tags', async (c) => c.json({ tags: await collectTags(vaultDir) }));
 
 app.get('/api/backlinks', async (c) => {
   const relPath = c.req.query('path') ?? '';

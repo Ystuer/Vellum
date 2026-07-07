@@ -1679,3 +1679,20 @@ button.backlink-card {
   font: inherit;
   color: inherit;
 }
+
+/* Real tag chips (buttons) + color swatches in the context menu */
+
+button.tag-chip {
+  font: inherit;
+  font-size: 11.5px;
+}
+
+.context-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tag-pane .empty-hint {
+  font-size: 11.5px;
+}

@@ -148,4 +148,14 @@ creates the note on the spot.
 The panel on the right lists **linked mentions**: every note that links to the
 one you're reading. Renaming a note keeps all wikilinks pointing at it up to
 date, and deleting warns you when other notes still link there.
+
+## Tags and folder colors
+
+Write \`#npc\`, \`#quest\`, \`#loose-end\` — anywhere in a note — and the tag shows
+up in the sidebar's tag pane with a count. Click a tag to list its notes, or
+type \`#\` in the quick switcher to search by tag.
+
+Right-click a top-level folder to give it a color; everything inside inherits
+the tint. The choice is stored in \`.ttrpg-vault.json\` inside the vault folder,
+so it travels with your notes without ever touching them.
 `;
