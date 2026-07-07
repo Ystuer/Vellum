@@ -55,6 +55,12 @@ export interface TagInfo {
   notes: string[]; // vault paths
 }
 
+// Attachment types the vault accepts and can render inline.
+export const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp'] as const;
+
+export const isImageFileName = (name: string): boolean =>
+  (IMAGE_EXTENSIONS as readonly string[]).includes(name.toLowerCase().split('.').pop() ?? '');
+
 export interface ApiErrorBody {
   error: string;
 }

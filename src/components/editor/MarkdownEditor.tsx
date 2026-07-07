@@ -8,6 +8,8 @@ import { useEffect, useRef } from 'react';
 interface MarkdownEditorProps {
   value: string;
   onChange: (content: string) => void;
+  /** Upload dropped images; resolves to markdown snippets to insert. */
+  onDropImages: (files: File[]) => Promise<string[]>;
 }
 
 // Markdown syntax gets CSS classes only; colors come from the design tokens
@@ -29,11 +31,13 @@ const markdownHighlight = HighlightStyle.define([
  * doc and undo history are per-instance; the `value` effect only handles
  * external content changes (e.g. reloading after a conflict).
  */
-export function MarkdownEditor({ value, onChange }: MarkdownEditorProps) {
+export function MarkdownEditor({ value, onChange, onDropImages }: MarkdownEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const onDropImagesRef = useRef(onDropImages);
+  onDropImagesRef.current = onDropImages;
   const valueRef = useRef(value);
   valueRef.current = value;
 
@@ -52,6 +56,25 @@ export function MarkdownEditor({ value, onChange }: MarkdownEditorProps) {
         placeholder('Start writing…'),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) onChangeRef.current(update.state.doc.toString());
+        }),
+        // Dropped images upload to attachments/ and insert ![[...]] embeds.
+        EditorView.domEventHandlers({
+          drop: (event, editorView) => {
+            const files = [...(event.dataTransfer?.files ?? [])].filter((file) =>
+              file.type.startsWith('image/'),
+            );
+            if (files.length === 0) return false;
+            event.preventDefault();
+            const pos =
+              editorView.posAtCoords({ x: event.clientX, y: event.clientY }) ??
+              editorView.state.selection.main.head;
+            void onDropImagesRef.current(files).then((snippets) => {
+              if (snippets.length > 0) {
+                editorView.dispatch({ changes: { from: pos, insert: snippets.join('\n') + '\n' } });
+              }
+            });
+            return true;
+          },
         }),
       ],
     });

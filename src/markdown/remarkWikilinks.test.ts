@@ -4,7 +4,17 @@ import { remarkWikilinks, splitWikilinks, type MdNode } from './remarkWikilinks'
 describe('splitWikilinks', () => {
   it('returns null for text without wikilinks', () => {
     expect(splitWikilinks('plain text')).toBeNull();
-    expect(splitWikilinks('an ![[embed]] stays text')).toBeNull();
+    expect(splitWikilinks('a non-image ![[embed]] stays text')).toBeNull();
+  });
+
+  it('turns image embeds into image nodes', () => {
+    expect(splitWikilinks('![[20260707-101500.png]]')).toEqual([
+      {
+        type: 'image',
+        url: 'attachment:20260707-101500.png',
+        alt: '20260707-101500.png',
+      },
+    ]);
   });
 
   it('splits text around links, keeping surrounding text', () => {

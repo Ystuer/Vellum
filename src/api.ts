@@ -75,3 +75,14 @@ export const saveConfig = (config: VaultConfig) =>
   request<{ ok: true }>('/api/config', { ...json(config), method: 'PUT' });
 
 export const fetchTags = () => request<{ tags: TagInfo[] }>('/api/tags');
+
+export const uploadAttachment = (name: string, dataBase64: string) =>
+  request<{ fileName: string }>('/api/attachment', json({ name, dataBase64 }));
+
+export const fileToBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',', 2)[1] ?? '');
+    reader.onerror = () => reject(reader.error ?? new Error(`Could not read "${file.name}".`));
+    reader.readAsDataURL(file);
+  });

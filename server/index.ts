@@ -7,6 +7,7 @@ import * as path from 'node:path';
 import { Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { NoteContent, SaveResult, VaultInfo } from '../shared/types.ts';
+import { readAttachment, saveAttachment } from './attachments.ts';
 import { parseConfig, readConfig, writeConfig } from './config.ts';
 import {
   collectTags,
@@ -42,7 +43,11 @@ app.use('/api/*', async (c, next) => {
   if (origin !== undefined && !localOrigin.test(origin)) {
     return c.json({ error: 'Origin not allowed.' }, 403);
   }
-  if (c.req.header(APP_HEADER) !== '1') {
+  // <img> tags can't send custom headers, so attachment GETs rely on the
+  // origin check alone. Cross-origin pages can embed an image but never read
+  // its bytes, and every mutating route still requires the header.
+  const isAttachmentGet = c.req.method === 'GET' && c.req.path.startsWith('/api/attachment/');
+  if (!isAttachmentGet && c.req.header(APP_HEADER) !== '1') {
     return c.json(
       { error: 'Missing X-Vault-App header. The vault app sends it automatically.' },
       403,
@@ -155,6 +160,24 @@ app.delete('/api/note', async (c) => {
   const relPath = c.req.query('path') ?? '';
   await deleteNote(vaultDir, relPath);
   return c.json({ ok: true });
+});
+
+app.post('/api/attachment', async (c) => {
+  const body = await jsonBody(c);
+  const result = await saveAttachment(
+    vaultDir,
+    requireString(body, 'name'),
+    requireString(body, 'dataBase64'),
+  );
+  return c.json(result, 201);
+});
+
+app.get('/api/attachment/:name', async (c) => {
+  const { data, contentType } = await readAttachment(vaultDir, c.req.param('name'));
+  return c.body(new Uint8Array(data), 200, {
+    'content-type': contentType,
+    'cache-control': 'no-cache',
+  });
 });
 
 serve({ fetch: app.fetch, port: PORT, hostname: HOST }, () => {

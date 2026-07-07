@@ -1,3 +1,5 @@
+import { useCallback } from 'react';
+import * as api from '../../api';
 import type { OpenNote } from '../../useVault';
 import { MarkdownEditor } from './MarkdownEditor';
 import { MarkdownPreview, type WikilinkHandlers } from './MarkdownPreview';
@@ -10,6 +12,20 @@ interface NoteViewProps {
 
 /** Split pane: raw markdown on the left, rendered preview on the right. */
 export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
+  const onDropImages = useCallback(async (files: File[]) => {
+    const snippets: string[] = [];
+    for (const file of files) {
+      try {
+        const { fileName } = await api.uploadAttachment(file.name, await api.fileToBase64(file));
+        snippets.push(`![[${fileName}]]`);
+      } catch (err) {
+        // Skip the failed file but keep the rest of the drop working.
+        console.error(`upload of "${file.name}" failed`, err);
+      }
+    }
+    return snippets;
+  }, []);
+
   // Opening the note itself failed (deleted or renamed outside the app).
   if (note.saveState === 'error' && note.mtimeMs === 0) {
     return (
@@ -23,7 +39,12 @@ export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
   return (
     <div className="note-split">
       <div className="note-pane">
-        <MarkdownEditor key={note.path} value={note.content} onChange={onChange} />
+        <MarkdownEditor
+          key={note.path}
+          value={note.content}
+          onChange={onChange}
+          onDropImages={onDropImages}
+        />
       </div>
       <div className="note-pane preview-pane">
         {note.content.trim() === '' ? (

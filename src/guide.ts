@@ -127,6 +127,11 @@ INT 12  WIS 15  CHA 8
 ![map of the reach](https://example.com/map.png)
 \`\`\`
 
+**Drop an image onto the editor** and it's copied into the vault's
+\`attachments/\` folder with a timestamp name, inserting an embed like
+\`![[20260707-113000.png]]\` that renders right in the preview. The image
+travels with the vault — no external hosting involved.
+
 ### Dividers
 
 Three dashes on their own line draw a horizontal rule:

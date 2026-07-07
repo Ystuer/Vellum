@@ -85,6 +85,8 @@ export async function listTree(vaultDir: string, relPath = ''): Promise<VaultNod
   const files: VaultNode[] = [];
   for (const entry of entries) {
     if (entry.name.startsWith('.')) continue;
+    // attachments/ holds images, not notes — managed via its own endpoints.
+    if (relPath === '' && entry.isDirectory() && entry.name === 'attachments') continue;
     const entryPath = relPath === '' ? entry.name : `${relPath}/${entry.name}`;
     if (entry.isDirectory()) {
       folders.push({
@@ -303,7 +305,7 @@ async function exists(file: string): Promise<boolean> {
   }
 }
 
-function isErrno(err: unknown, code: string): boolean {
+export function isErrno(err: unknown, code: string): boolean {
   return err instanceof Error && 'code' in err && (err as NodeJS.ErrnoException).code === code;
 }
 
