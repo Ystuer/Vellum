@@ -50,7 +50,7 @@ describe('collectTags & config', () => {
   });
 
   it('rejects unknown colors and malformed shapes', () => {
-    expect(() => parseConfig({ folderColors: { x: 'magenta' } })).toThrowError(
+    expect(() => parseConfig({ folderColors: { x: 'chartreuse' } })).toThrowError(
       expect.objectContaining({ status: 400 }),
     );
     expect(() => parseConfig('nope')).toThrowError(expect.objectContaining({ status: 400 }));

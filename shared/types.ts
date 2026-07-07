@@ -40,7 +40,23 @@ export interface Backlink {
 
 // The preset organization palette (PROJECT.md §7.4): each name maps to a
 // dark/light pair in the design tokens.
-export const NODE_COLORS = ['blue', 'green', 'amber', 'violet', 'rose'] as const;
+export const NODE_COLORS = [
+  'blue',
+  'green',
+  'amber',
+  'violet',
+  'rose',
+  'red',
+  'orange',
+  'yellow',
+  'lime',
+  'teal',
+  'cyan',
+  'indigo',
+  'magenta',
+  'brown',
+  'slate',
+] as const;
 export type NodeColor = (typeof NODE_COLORS)[number];
 
 /** Per-vault settings, stored as .ttrpg-vault.json inside the vault folder. */
