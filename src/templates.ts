@@ -115,8 +115,159 @@ What this place is, at a glance.
 - [ ]
 `;
 
+const npc = `---
+race:
+occupation:
+location:
+attitude:
+portrait:
+---
+# {{name}}
+
+> *The one-line impression players get on meeting them.*
+
+## Appearance and manner
+
+How they look, sound, and carry themselves.
+
+## Wants
+
+What they're after — the lever that makes them act.
+
+## Knows
+
+- Something useful the party could learn here
+
+## Relationships
+
+- [[Someone]] — how they're connected
+
+## Secrets
+
+- What they'd never volunteer
+`;
+
+const region = `---
+climate:
+population:
+ruled by:
+---
+# {{name}}
+
+## Overview
+
+The land, its people, and what a traveler notices first.
+
+## Settlements
+
+- [[A settlement]] — one line on what it's known for
+
+## Powers and factions
+
+- [[A faction]] — what they control here
+
+## Travel
+
+\`\`\`table
+| From | To | Days:number | Route notes |
+| ---- | -- | ----------- | ----------- |
+|      |    |             |             |
+\`\`\`
+
+## Hooks
+
+- [ ]
+`;
+
+const shop = `---
+location:
+owner:
+type:
+---
+# {{name}}
+
+> *What kind of shop this is, and the feel when you walk in.*
+
+## Owner
+
+[[The owner]] — demeanor, quirks, how they haggle.
+
+## Inventory
+
+\`\`\`table
+| Item | Price (gp):number | Stock:number | Notes |
+| ---- | ----------------- | ------------ | ----- |
+|      |                   |              |       |
+\`\`\`
+
+## Rumors overheard
+
+- What the regulars are talking about
+`;
+
+const event = `---
+date: {{date}}
+location:
+occasion:
+---
+# {{name}}
+
+## What it celebrates
+
+The story or custom behind it, and who observes it.
+
+## Traditions
+
+- What people do, wear, eat, or perform
+
+## Schedule
+
+\`\`\`table
+| When | Happening | Where |
+| ---- | --------- | ----- |
+|      |           |       |
+\`\`\`
+
+## Who attends
+
+- [[Someone notable]] — why they're here
+
+## Complications
+
+- [ ] What could go wrong this year
+`;
+
+const quest = `---
+status: open
+giver:
+reward:
+---
+# {{name}}
+
+## The ask
+
+What needs doing, in the giver's words.
+
+## Steps
+
+- [ ]
+
+## Involved
+
+- [[A person or place]] — their part in it
+
+## Resolution
+
+How it actually ended — fill in when it's done.
+`;
+
 export const builtinTemplates: readonly (TemplateOption & { content: string })[] = [
   { id: 'character', name: 'Character sheet', content: character },
+  { id: 'npc', name: 'NPC', content: npc },
   { id: 'session', name: 'Session log', content: session },
   { id: 'location', name: 'Location', content: location },
+  { id: 'region', name: 'Region', content: region },
+  { id: 'shop', name: 'Shop', content: shop },
+  { id: 'event', name: 'Event / festival', content: event },
+  { id: 'quest', name: 'Quest', content: quest },
 ];

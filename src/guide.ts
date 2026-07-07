@@ -14,7 +14,8 @@ or opened in any other editor, and nothing breaks.
   Type \`folder/name\` to file it in a folder — folders are created for you, and
   removed again when their last note leaves.
 - **Start from a template.** The new-note dialog offers built-in templates —
-  **Character sheet**, **Session log**, **Location** — that pre-fill the whole
+  **Character sheet**, **NPC**, **Session log**, **Location**, **Region**,
+  **Shop**, **Event / festival**, **Quest** — that pre-fill the whole
   structure, with \`{{name}}\` and \`{{date}}\` filled in. Any note you put in a
   \`templates/\` folder becomes a template too.
 - **Rename or delete** a note by right-clicking it in the sidebar. When you rename a

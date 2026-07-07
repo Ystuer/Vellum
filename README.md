@@ -17,8 +17,9 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
 - **Create, rename, delete** from the sidebar — `folder/name` organizes into folders,
   which appear and disappear with their notes.
 - **Templates.** New notes can start from built-in templates — **Character sheet**,
-  **Session log**, **Location** — with `{{name}}` and `{{date}}` filled in. Notes in
-  a `templates/` folder in the vault become templates of your own.
+  **NPC**, **Session log**, **Location**, **Region**, **Shop**, **Event / festival**,
+  **Quest** — with `{{name}}` and `{{date}}` filled in. Notes in a `templates/`
+  folder in the vault become templates of your own.
 - **Safe saves.** Autosave as you type (Ctrl+S to force), atomic writes, and
   reload-or-overwrite protection when a file changed on disk behind the app's back.
 
