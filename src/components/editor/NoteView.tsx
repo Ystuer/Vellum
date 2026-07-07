@@ -1,8 +1,10 @@
 import { useCallback } from 'react';
 import * as api from '../../api';
+import { replaceFrontmatter, splitFrontmatter, type Properties } from '../../markdown/frontmatter';
 import type { OpenNote } from '../../useVault';
 import { MarkdownEditor } from './MarkdownEditor';
 import { MarkdownPreview, type WikilinkHandlers } from './MarkdownPreview';
+import { PropertyPanel } from './PropertyPanel';
 
 interface NoteViewProps {
   note: OpenNote;
@@ -10,7 +12,7 @@ interface NoteViewProps {
   wikilinks: WikilinkHandlers;
 }
 
-/** Split pane: raw markdown on the left, rendered preview on the right. */
+/** Split pane: raw markdown on the left, properties + rendered preview right. */
 export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
   const onDropImages = useCallback(async (files: File[]) => {
     const snippets: string[] = [];
@@ -27,11 +29,34 @@ export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
   }, []);
 
   const { content } = note;
-  const spliceSource = useCallback(
+  // The preview renders only the body; the callbacks below re-split to shift
+  // body-relative offsets back into full-content positions.
+  const { raw, body } = splitFrontmatter(content);
+
+  const spliceBody = useCallback(
     (from: number, to: number, replacement: string) => {
-      // The preview rendered exactly `content`, so the offsets line up.
-      onChange(content.slice(0, from) + replacement + content.slice(to));
+      const { bodyOffset: offset } = splitFrontmatter(content);
+      onChange(content.slice(0, offset + from) + replacement + content.slice(offset + to));
     },
+    [content, onChange],
+  );
+
+  const toggleTask = useCallback(
+    (liStart: number) => {
+      const { body: source, bodyOffset: offset } = splitFrontmatter(content);
+      const lineEnd = source.indexOf('\n', liStart);
+      const line = source.slice(liStart, lineEnd === -1 ? undefined : lineEnd);
+      const marker = /\[( |x|X)\]/.exec(line);
+      if (marker === null) return;
+      const at = offset + liStart + marker.index + 1;
+      const flipped = marker[1] === ' ' ? 'x' : ' ';
+      onChange(content.slice(0, at) + flipped + content.slice(at + 1));
+    },
+    [content, onChange],
+  );
+
+  const commitProperties = useCallback(
+    (data: Properties) => onChange(replaceFrontmatter(content, data)),
     [content, onChange],
   );
 
@@ -56,13 +81,19 @@ export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
         />
       </div>
       <div className="note-pane preview-pane">
-        {note.content.trim() === '' ? (
+        {raw !== null && (
+          <div className="props-wrap">
+            <PropertyPanel raw={raw} onCommit={commitProperties} />
+          </div>
+        )}
+        {content.trim() === '' ? (
           <div className="preview-empty">The preview appears as you write.</div>
         ) : (
           <MarkdownPreview
-            markdown={note.content}
+            markdown={body}
             wikilinks={wikilinks}
-            onEditSource={spliceSource}
+            onEditSource={spliceBody}
+            onToggleTask={toggleTask}
           />
         )}
       </div>

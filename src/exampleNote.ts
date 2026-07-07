@@ -5,16 +5,23 @@
 
 export const exampleNotePath = 'Kaelith Vane (example).md';
 
-export const exampleNoteContent = `# Kaelith Vane
+export const exampleNoteContent = `---
+class: Ranger
+level: 5
+hp: 38
+max hp: 44
+ac: 15
+speed: 30 ft
+alignment: Chaotic good
+inspiration: false
+---
+# Kaelith Vane
 
 > *Half-elf ranger · Level 5 · Chaotic good* 🏹
 
 This note is yours to edit — change anything on the left and watch the preview
-follow. It uses most of the markdown described in the guide.
-
-| HP      | AC | Speed | Proficiency | Initiative |
-| ------- | -- | ----- | ----------- | ---------- |
-| 38 / 44 | 15 | 30 ft | +3          | +3         |
+follow. The property card above comes from the frontmatter at the top of the
+file; edit it there or right in the card.
 
 ## Ability scores
 
@@ -32,7 +39,8 @@ follow. It uses most of the markdown described in the guide.
 
 ## Spell slots
 
-Task lists make good trackers — click the raw \`[ ]\` in the editor to flip it:
+Task lists make good trackers — click a checkbox here in the preview and the
+\`[ ]\` in the file flips with it:
 
 **Level 1**
 

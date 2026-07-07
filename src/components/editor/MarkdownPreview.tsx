@@ -1,6 +1,7 @@
 import type { Element } from 'hast';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { remarkTaskPositions, TASKPOS_ATTR } from '../../markdown/remarkTaskPositions';
 import {
   ATTACHMENT_PROTOCOL,
   remarkWikilinks,
@@ -19,6 +20,8 @@ interface MarkdownPreviewProps {
   wikilinks?: WikilinkHandlers;
   /** Splice the source markdown (enhanced-table edits); absent → read-only. */
   onEditSource?: (from: number, to: number, replacement: string) => void;
+  /** Flip the task checkbox whose list item starts at this source offset. */
+  onToggleTask?: (offset: number) => void;
 }
 
 /** The inner text of a ```table fence, or null when `pre` holds anything else. */
@@ -39,13 +42,45 @@ const urlTransform = (url: string) =>
     : defaultUrlTransform(url);
 
 /** Sanitized markdown rendering — raw HTML in notes is never rendered. */
-export function MarkdownPreview({ markdown, wikilinks, onEditSource }: MarkdownPreviewProps) {
+export function MarkdownPreview({
+  markdown,
+  wikilinks,
+  onEditSource,
+  onToggleTask,
+}: MarkdownPreviewProps) {
   return (
     <div className="preview">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkWikilinks]}
+        remarkPlugins={[remarkGfm, remarkWikilinks, remarkTaskPositions]}
         urlTransform={urlTransform}
         components={{
+          li: ({ node: _node, children, ...rest }) => {
+            const taskpos = (rest as Record<string, unknown>)[TASKPOS_ATTR];
+            if (typeof taskpos === 'string' && onToggleTask !== undefined) {
+              return (
+                <li
+                  {...rest}
+                  onClick={(e) => {
+                    const target = e.target as HTMLElement;
+                    if (target instanceof HTMLInputElement && target.type === 'checkbox') {
+                      e.preventDefault(); // the source edit re-renders the state
+                      onToggleTask(Number(taskpos));
+                    }
+                  }}
+                >
+                  {children}
+                </li>
+              );
+            }
+            return <li {...rest}>{children}</li>;
+          },
+          input: ({ node: _node, disabled, ...rest }) => (
+            <input
+              {...rest}
+              disabled={rest.type === 'checkbox' && onToggleTask !== undefined ? false : disabled}
+              readOnly
+            />
+          ),
           a: ({ href, children, node: _node, ...rest }) => {
             if (href !== undefined && href.startsWith(WIKILINK_PROTOCOL)) {
               const target = decodeURIComponent(href.slice(WIKILINK_PROTOCOL.length));

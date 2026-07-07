@@ -74,7 +74,8 @@ is standard GitHub-flavored markdown, so your notes stay readable anywhere.
 
 ### Task lists
 
-Handy for quest logs and session prep:
+Handy for quest logs and session prep. In a note, click a checkbox in the
+preview to toggle it — the \`[ ]\` in the file flips with it:
 
 \`\`\`
 - [x] Talk to the innkeeper
@@ -173,6 +174,25 @@ creates the note on the spot.
 The panel on the right lists **linked mentions**: every note that links to the
 one you're reading. Renaming a note keeps all wikilinks pointing at it up to
 date, and deleting warns you when other notes still link there.
+
+## Properties
+
+Start a note with a YAML frontmatter block and it renders as an editable
+property card above the preview — the structured-data layer for character
+stats, flags, and anything else worth querying later:
+
+\`\`\`
+---
+class: Ranger
+level: 5
+hp: 38
+inspiration: false
+---
+\`\`\`
+
+Edit values in the card or in the editor; numbers and true/false are
+recognized, comma-separated values in a list stay a list, and the block stays
+plain YAML in the file. Remove the last property and the block disappears.
 
 ## Tags and folder colors
 

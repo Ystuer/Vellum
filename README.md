@@ -22,6 +22,11 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
 ### Editing
 - **Split view.** Raw markdown (CodeMirror) on the left, rendered preview on the
   right, in tabs. GitHub-flavored markdown throughout.
+- **Properties.** YAML frontmatter renders as an editable property card above the
+  preview — `hp: 38` becomes a field you edit in place, and the file keeps plain
+  YAML. The structured-data layer character sheets will build on.
+- **Interactive checkboxes.** Click a task-list checkbox in the preview and the
+  `[ ]` flips in the file — spell slots and quest logs as live trackers.
 - **Enhanced tables.** A pipe table inside a ` ```table ` fence becomes an editable
   grid in the preview: edit cells, sort by column, add/remove rows and columns, and
   type columns as text, number, date, or checkbox (`Qty:number`). The file keeps a
@@ -55,9 +60,9 @@ markdown version of the sheet to your vault, enhanced inventory table included.
 ## Not real yet
 
 The interactive character sheet itself still runs on mock data. Next per the
-[build order](docs/PROJECT.md#10-suggested-build-order): the frontmatter property
-panel with interactive checkboxes, templates, and then the first real character
-sheet — the phase 1 milestone. Full-text search and the graph view come after.
+[build order](docs/PROJECT.md#10-suggested-build-order): templates, then the first
+real character sheet built from a live note — the phase 1 milestone. Full-text
+search and the graph view come after.
 
 ## Running it
 
