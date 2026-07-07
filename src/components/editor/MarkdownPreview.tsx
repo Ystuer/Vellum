@@ -1,3 +1,4 @@
+import type { Element } from 'hast';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -5,6 +6,7 @@ import {
   remarkWikilinks,
   WIKILINK_PROTOCOL,
 } from '../../markdown/remarkWikilinks';
+import { TableBlockView } from './TableBlockView';
 
 export interface WikilinkHandlers {
   /** Vault path for a wikilink target, or null when the note doesn't exist. */
@@ -15,6 +17,19 @@ export interface WikilinkHandlers {
 interface MarkdownPreviewProps {
   markdown: string;
   wikilinks?: WikilinkHandlers;
+  /** Splice the source markdown (enhanced-table edits); absent → read-only. */
+  onEditSource?: (from: number, to: number, replacement: string) => void;
+}
+
+/** The inner text of a ```table fence, or null when `pre` holds anything else. */
+function tableSource(node: Element | undefined): string | null {
+  const child = node?.children[0];
+  if (!child || child.type !== 'element' || child.tagName !== 'code') return null;
+  const className = child.properties.className;
+  if (!Array.isArray(className) || !className.includes('language-table')) return null;
+  const text = child.children[0];
+  if (text === undefined) return ''; // empty block → the invalid-table hint
+  return text.type === 'text' ? text.value.replace(/\n$/, '') : null;
 }
 
 // react-markdown strips unknown protocols; let our pseudo-protocols through.
@@ -24,7 +39,7 @@ const urlTransform = (url: string) =>
     : defaultUrlTransform(url);
 
 /** Sanitized markdown rendering — raw HTML in notes is never rendered. */
-export function MarkdownPreview({ markdown, wikilinks }: MarkdownPreviewProps) {
+export function MarkdownPreview({ markdown, wikilinks, onEditSource }: MarkdownPreviewProps) {
   return (
     <div className="preview">
       <ReactMarkdown
@@ -55,6 +70,20 @@ export function MarkdownPreview({ markdown, wikilinks }: MarkdownPreviewProps) {
                 {children}
               </a>
             );
+          },
+          pre: ({ node, children, ...rest }) => {
+            const source = tableSource(node);
+            if (source !== null) {
+              const from = node?.position?.start.offset;
+              const to = node?.position?.end.offset;
+              const commit =
+                onEditSource !== undefined && from !== undefined && to !== undefined
+                  ? (serialized: string) =>
+                      onEditSource(from, to, '```table\n' + serialized + '\n```')
+                  : undefined;
+              return <TableBlockView source={source} onCommit={commit} />;
+            }
+            return <pre {...rest}>{children}</pre>;
           },
           img: ({ src, alt, node: _node, ...rest }) => {
             const source =

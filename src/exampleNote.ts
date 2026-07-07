@@ -55,13 +55,18 @@ Task lists make good trackers — click the raw \`[ ]\` in the editor to flip it
 
 ## Inventory
 
-| Item            | Qty | Weight | Type       |
-| --------------- | --- | ------ | ---------- |
-| Longbow, +1     | 1   | 2 lb   | Weapon     |
-| Arrows          | 34  | 1.7 lb | Ammunition |
-| Studded leather | 1   | 13 lb  | Armor      |
-| Healing potion  | 3   | 1.5 lb | Consumable |
-| Darrow's locket | 1   | 0.1 lb | Trinket    |
+An **enhanced table** — edit cells right here in the preview, sort columns,
+add rows. The data stays as a readable pipe table inside the note:
+
+\`\`\`table
+| Item            | Qty:number | Weight:number | Type       | Packed:checkbox |
+| --------------- | ---------- | ------------- | ---------- | --------------- |
+| Longbow, +1     | 1          | 2             | Weapon     | [x]             |
+| Arrows          | 34         | 1.7           | Ammunition | [x]             |
+| Studded leather | 1          | 13            | Armor      | [x]             |
+| Healing potion  | 3          | 1.5           | Consumable | [ ]             |
+| Darrow's locket | 1          | 0.1           | Trinket    | [x]             |
+\`\`\`
 
 Coin purse: **142 gp** · 30 sp · 12 cp
 

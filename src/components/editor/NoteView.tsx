@@ -26,6 +26,15 @@ export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
     return snippets;
   }, []);
 
+  const { content } = note;
+  const spliceSource = useCallback(
+    (from: number, to: number, replacement: string) => {
+      // The preview rendered exactly `content`, so the offsets line up.
+      onChange(content.slice(0, from) + replacement + content.slice(to));
+    },
+    [content, onChange],
+  );
+
   // Opening the note itself failed (deleted or renamed outside the app).
   if (note.saveState === 'error' && note.mtimeMs === 0) {
     return (
@@ -50,7 +59,11 @@ export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
         {note.content.trim() === '' ? (
           <div className="preview-empty">The preview appears as you write.</div>
         ) : (
-          <MarkdownPreview markdown={note.content} wikilinks={wikilinks} />
+          <MarkdownPreview
+            markdown={note.content}
+            wikilinks={wikilinks}
+            onEditSource={spliceSource}
+          />
         )}
       </div>
     </div>

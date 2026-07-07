@@ -102,6 +102,26 @@ Pipes make columns; the second line separates the header:
 | Longbow, +1     | 1   | 2 lb   |
 | Healing potion  | 3   | 1.5 lb |
 
+### Enhanced tables
+
+Put a pipe table inside a fenced block with the language \`table\` and the
+preview turns it into an editable grid: click cells to edit, use a column's
+arrow to sort,
+add or remove rows and columns, and mark a column's type by suffixing its
+header — \`Qty:number\`, \`Session:date\`, \`Packed:checkbox\`. Every change is
+written back into the note as the same readable pipe table, so nothing breaks
+in other editors.
+
+\`\`\`table
+| Quest            | Reward:number | Done:checkbox |
+| ---------------- | ------------- | ------------- |
+| Sunken archive   | 400           | [x]           |
+| Road to Thornwick| 150           | [ ]           |
+\`\`\`
+
+*(This one is read-only because the guide itself isn't a note — try the
+inventory in the example character sheet.)*
+
 ### Quotes
 
 \`\`\`

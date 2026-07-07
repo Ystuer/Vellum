@@ -9,38 +9,55 @@ The long-term goal (see [docs/PROJECT.md](docs/PROJECT.md)): make **RPG characte
 sheets** feel natural to build and use, then grow into a full **Dungeon Master toolkit**
 — world-building, session notes, and a linked campaign wiki.
 
-## What it does today
+## Features
 
-**Real files.** A small local server (bound to `127.0.0.1` only) reads and writes the
-`vault/` folder next to the project. The folder is created on first run and stays out
-of git — your notes are yours.
+### Notes and files
+- **Real files.** A small local server (bound to `127.0.0.1` only) reads and writes
+  the `vault/` folder next to the project. Created on first run, ignored by git.
+- **Create, rename, delete** from the sidebar — `folder/name` organizes into folders,
+  which appear and disappear with their notes.
+- **Safe saves.** Autosave as you type (Ctrl+S to force), atomic writes, and
+  reload-or-overwrite protection when a file changed on disk behind the app's back.
 
-**Notes.** Create (`+` button or Ctrl+N, use `folder/name` to organize), rename, and
-delete notes from the sidebar. Folders appear and disappear with their notes, and
-renaming a note updates every `[[wikilink]]` pointing at it across the vault.
+### Editing
+- **Split view.** Raw markdown (CodeMirror) on the left, rendered preview on the
+  right, in tabs. GitHub-flavored markdown throughout.
+- **Enhanced tables.** A pipe table inside a ` ```table ` fence becomes an editable
+  grid in the preview: edit cells, sort by column, add/remove rows and columns, and
+  type columns as text, number, date, or checkbox (`Qty:number`). The file keeps a
+  plain readable pipe table — nothing breaks in other editors.
+- **Images.** Drop an image on the editor: it's copied into the vault's
+  `attachments/` folder with a timestamp name and embedded with `![[...]]`,
+  rendering inline in the preview.
 
-**Editing.** Notes open in tabs, each with a split view: raw markdown on the left,
-rendered preview on the right. Autosave kicks in as you type (Ctrl+S to force), writes
-are atomic, and if a file changed on disk behind your back the app offers
-reload-or-overwrite instead of clobbering it.
+### Connections
+- **Wikilinks.** `[[Note name]]` links notes together; click to jump, and a dashed
+  (broken) link creates the note on the spot. `[[target|shown text]]` for aliases.
+- **Backlinks.** The right panel lists every note linking to the open one, with
+  snippets. Renaming a note rewrites all wikilinks pointing at it across the vault;
+  deleting warns when links would break.
+- **Tags.** `#tags` written anywhere in a note fill the sidebar's tag pane; click a
+  tag (or type `#` in the quick switcher) to filter notes by tag.
 
-**Finding things.** Ctrl+P opens the quick switcher; the sidebar tree shows the whole
-vault with per-folder colors.
+### Navigation and organization
+- **Quick switcher** (Ctrl+P) with keyboard navigation and tag search.
+- **Folder colors.** Right-click a top-level folder to pick one of five preset
+  colors; everything inside inherits the tint. Stored in `.ttrpg-vault.json` inside
+  the vault — notes are never touched.
+- **Built-in guide.** The book icon opens a guide tab covering the app and markdown
+  syntax, rendered by the same pipeline it documents.
 
-**Learning it.** The book icon in the sidebar opens a built-in guide covering the app
-and markdown syntax (tables, task lists, code blocks, and more) — the guide itself is
-rendered by the same markdown pipeline it documents.
-
-**Design reference.** The Kaelith Vane character sheet (mock data) stays available as
-an example tab — it is the north-star for what character sheets should become. One
-click on that tab (or in an empty vault) adds an editable markdown version of the
-sheet to your vault, handy for picking apart real syntax.
+### Design reference
+The Kaelith Vane character sheet (mock data) stays available as an example tab — the
+north star for what character sheets should become. One click adds an editable
+markdown version of the sheet to your vault, enhanced inventory table included.
 
 ## Not real yet
 
-The tag pane and backlinks panel are still design mockups. Clickable wikilinks, the
-backlink index, per-folder color configuration, images, and the character-sheet data
-layer are the next steps in the [build order](docs/PROJECT.md#10-suggested-build-order).
+The interactive character sheet itself still runs on mock data. Next per the
+[build order](docs/PROJECT.md#10-suggested-build-order): the frontmatter property
+panel with interactive checkboxes, templates, and then the first real character
+sheet — the phase 1 milestone. Full-text search and the graph view come after.
 
 ## Running it
 
@@ -54,16 +71,19 @@ Open the printed local URL. Other scripts:
 ```sh
 npm run build    # typecheck + production build
 npm run lint     # oxlint
-npm test         # server tests (path security, atomic writes, link rewriting)
+npm test         # server + markdown-core tests
 ```
+
+Requires Node ≥ 23.6 (the server runs TypeScript natively).
 
 ## How it's put together
 
 | Part | Where | Notes |
 | --- | --- | --- |
-| File server | `server/` | Hono, localhost-only, explicit API allowlist, every path checked by `resolveVaultPath()` |
+| File server | `server/` | Hono, localhost-only, explicit API allowlist, every path checked by `resolveVaultPath()`, origin + app-header CSRF guards |
 | Shared types | `shared/` | Domain types used by both sides |
 | UI | `src/` | React + Vite, CodeMirror 6 editor, react-markdown preview |
+| Markdown core | `src/markdown/` | Pure, tested: wikilink plugin, enhanced-table parse/serialize |
 | Design tokens | `src/styles/tokens.css` | All colors live here; components never use raw values |
 | Vision & rules | `docs/PROJECT.md` | Requirements, security guidelines, build order |
 
