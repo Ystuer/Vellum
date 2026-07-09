@@ -3,7 +3,9 @@ import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  createFolder,
   createNote,
+  deleteFolder,
   deleteNote,
   findBacklinks,
   listTree,
@@ -140,26 +142,26 @@ describe('note operations', () => {
     );
   });
 
-  it('rename out of a folder removes the emptied folder', async () => {
+  it('rename out of a folder leaves the now-empty folder in place', async () => {
     await createNote(vaultDir, 'a/b/deep.md', 'x');
     await renameNote(vaultDir, 'a/b/deep.md', 'deep.md');
-    expect(await listTree(vaultDir)).toEqual([{ kind: 'file', name: 'deep', path: 'deep.md' }]);
+    // Folders are first-class — emptying one does not remove it.
+    expect(await listTree(vaultDir)).toEqual([
+      { kind: 'folder', name: 'a', path: 'a', children: [
+        { kind: 'folder', name: 'b', path: 'a/b', children: [] },
+      ] },
+      { kind: 'file', name: 'deep', path: 'deep.md' },
+    ]);
   });
 
-  it('delete removes emptied parent folders but not occupied ones', async () => {
+  it('delete leaves emptied parent folders in place', async () => {
     await createNote(vaultDir, 'a/one.md');
     await createNote(vaultDir, 'a/two.md');
     await deleteNote(vaultDir, 'a/one.md');
-    expect(await listTree(vaultDir)).toEqual([
-      {
-        kind: 'folder',
-        name: 'a',
-        path: 'a',
-        children: [{ kind: 'file', name: 'two', path: 'a/two.md' }],
-      },
-    ]);
     await deleteNote(vaultDir, 'a/two.md');
-    expect(await listTree(vaultDir)).toEqual([]);
+    expect(await listTree(vaultDir)).toEqual([
+      { kind: 'folder', name: 'a', path: 'a', children: [] },
+    ]);
   });
 
   it('delete removes the note; deleting a missing note is 404', async () => {
@@ -167,6 +169,45 @@ describe('note operations', () => {
     await deleteNote(vaultDir, 'note.md');
     await expect(readNote(vaultDir, 'note.md')).rejects.toMatchObject({ status: 404 });
     await expect(deleteNote(vaultDir, 'note.md')).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('createFolder & deleteFolder', () => {
+  it('creates an empty folder (with parents) that shows in the tree', async () => {
+    await createFolder(vaultDir, 'Campaign/NPCs');
+    expect(await listTree(vaultDir)).toEqual([
+      {
+        kind: 'folder',
+        name: 'Campaign',
+        path: 'Campaign',
+        children: [{ kind: 'folder', name: 'NPCs', path: 'Campaign/NPCs', children: [] }],
+      },
+    ]);
+  });
+
+  it('rejects creating a folder that already exists', async () => {
+    await createFolder(vaultDir, 'Places');
+    await expect(createFolder(vaultDir, 'Places')).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('rejects traversal in folder paths', async () => {
+    await expect(createFolder(vaultDir, '../escape')).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('deletes an empty folder', async () => {
+    await createFolder(vaultDir, 'Empty');
+    await deleteFolder(vaultDir, 'Empty');
+    expect(await listTree(vaultDir)).toEqual([]);
+  });
+
+  it('refuses to delete a non-empty folder (409) and keeps its notes', async () => {
+    await createNote(vaultDir, 'Keep/note.md', 'body');
+    await expect(deleteFolder(vaultDir, 'Keep')).rejects.toMatchObject({ status: 409 });
+    expect(await readNote(vaultDir, 'Keep/note.md')).toMatchObject({ content: 'body' });
+  });
+
+  it('deleting a missing folder is 404', async () => {
+    await expect(deleteFolder(vaultDir, 'Nope')).rejects.toMatchObject({ status: 404 });
   });
 });
 

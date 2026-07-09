@@ -62,6 +62,12 @@ export const saveNote = (path: string, content: string, baseMtimeMs?: number) =>
 export const createNote = (path: string, content = '') =>
   request<{ ok: true }>('/api/note', json({ path, content }));
 
+export const createFolder = (path: string) =>
+  request<{ ok: true }>('/api/folder', json({ path }));
+
+export const deleteFolder = (path: string) =>
+  request<{ ok: true }>(`/api/folder?path=${encodeURIComponent(path)}`, { method: 'DELETE' });
+
 export const renameNote = (path: string, newPath: string) =>
   request<{ ok: true; linksUpdated: number }>('/api/rename', json({ path, newPath }));
 

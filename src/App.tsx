@@ -5,7 +5,12 @@ import { BacklinksPanel, type BacklinkItem } from './components/BacklinksPanel';
 import { ExportView } from './components/ExportView';
 import { GraphView } from './components/GraphView';
 import { GuideView } from './components/GuideView';
-import { ConfirmDeleteModal, NoteNameModal } from './components/NoteModals';
+import {
+  ConfirmDeleteModal,
+  FolderDeleteModal,
+  FolderNameModal,
+  NoteNameModal,
+} from './components/NoteModals';
 import { QuickSwitcher } from './components/QuickSwitcher';
 import { Sidebar } from './components/Sidebar';
 import { StatusBar, type ViewKind } from './components/StatusBar';
@@ -33,6 +38,8 @@ type Modal =
   | { kind: 'create'; initialValue?: string }
   | { kind: 'rename'; path: string }
   | { kind: 'delete'; path: string }
+  | { kind: 'new-folder'; parent: string }
+  | { kind: 'delete-folder'; path: string }
   | null;
 
 // Player view survives reloads — a DM mid-session shouldn't leak secrets
@@ -45,6 +52,8 @@ export default function App() {
   // null = closed; otherwise the switcher's starting query ('' or '#tag').
   const [switcherQuery, setSwitcherQuery] = useState<string | null>(null);
   const [modal, setModal] = useState<Modal>(null);
+  // Transient notice for actions with no modal of their own (e.g. drag-move).
+  const [toast, setToast] = useState<string | null>(null);
   const [tabs, setTabs] = useState<TabItem[]>([{ kind: 'demo' }]);
   const [activeId, setActiveId] = useState<string | null>('demo');
   const [playerView, setPlayerView] = useState(
@@ -231,6 +240,29 @@ export default function App() {
     closeTab(`note:${path}`);
   };
 
+  const createFolder = async (path: string) => {
+    await api.createFolder(path);
+    await vault.refresh();
+  };
+
+  const deleteFolder = async (path: string) => {
+    await api.deleteFolder(path);
+    await vault.refresh();
+  };
+
+  // Drag-and-drop move: refile a note into `destFolder` ('' = vault root),
+  // keeping its name. Reuses rename, so wikilinks and the open tab follow.
+  const moveNote = async (notePath: string, destFolder: string) => {
+    const base = notePath.split('/').pop() ?? notePath;
+    const newPath = destFolder === '' ? base : `${destFolder}/${base}`;
+    if (newPath === notePath) return;
+    try {
+      await renameNote(notePath, newPath);
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : 'Could not move the note.');
+    }
+  };
+
   // Wikilink navigation: resolve by note name or vault path (case-insensitive,
   // matching the server's rename semantics); clicking a broken link creates it.
   const resolveWikilink = useCallback(
@@ -271,6 +303,13 @@ export default function App() {
     () => ({ resolveWikilink, onWikilinkClick }),
     [resolveWikilink, onWikilinkClick],
   );
+
+  // Auto-dismiss the transient notice.
+  useEffect(() => {
+    if (toast === null) return;
+    const id = window.setTimeout(() => setToast(null), 4000);
+    return () => window.clearTimeout(id);
+  }, [toast]);
 
   // Backlinks for the open note; refetched when the note or the tree changes.
   const [backlinks, setBacklinks] = useState<Backlink[]>([]);
@@ -350,13 +389,17 @@ export default function App() {
           onOpenNote={openNoteTab}
           onOpenSwitcher={() => setSwitcherQuery('')}
           onNewNote={() => setModal({ kind: 'create' })}
+          onNewNoteInFolder={(parent) => setModal({ kind: 'create', initialValue: `${parent}/` })}
+          onNewFolder={(parent) => setModal({ kind: 'new-folder', parent })}
           onOpenGuide={() => openAuxTab('guide')}
           onOpenGraph={() => openAuxTab('graph')}
           onOpenExport={() => openAuxTab('export')}
           onAddExample={() => void addExampleNote()}
           onRenameNote={(path) => setModal({ kind: 'rename', path })}
           onDeleteNote={(path) => setModal({ kind: 'delete', path })}
+          onDeleteFolder={(path) => setModal({ kind: 'delete-folder', path })}
           onSetFolderColor={setFolderColor}
+          onMoveNote={(notePath, destFolder) => void moveNote(notePath, destFolder)}
           onTagClick={(tag) => setSwitcherQuery(`#${tag}`)}
         />
         <main className="editor">
@@ -465,6 +508,25 @@ export default function App() {
           onConfirm={() => deleteNote(modal.path)}
           onClose={() => setModal(null)}
         />
+      )}
+      {modal?.kind === 'new-folder' && (
+        <FolderNameModal
+          initialValue={modal.parent === '' ? '' : `${modal.parent}/`}
+          onSubmit={createFolder}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.kind === 'delete-folder' && (
+        <FolderDeleteModal
+          path={modal.path}
+          onConfirm={() => deleteFolder(modal.path)}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {toast !== null && (
+        <div className="toast" onClick={() => setToast(null)}>
+          {toast}
+        </div>
       )}
     </div>
   );

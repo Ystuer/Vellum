@@ -173,6 +173,39 @@ export async function createNote(vaultDir: string, relPath: string, content = ''
 }
 
 /**
+ * Create an (empty) folder. Folders are first-class: they persist until
+ * explicitly deleted, so a vault can hold structure before its notes exist.
+ * Parent folders are created as needed; an existing path is a 409.
+ */
+export async function createFolder(vaultDir: string, relPath: string): Promise<void> {
+  const dir = resolveVaultPath(vaultDir, relPath);
+  if (await exists(dir)) {
+    throw new VaultError(409, `"${relPath}" already exists.`);
+  }
+  await fs.mkdir(dir, { recursive: true });
+}
+
+/** Delete an empty folder. Non-empty folders are refused (notes are never
+ *  deleted as a side effect of removing a folder). */
+export async function deleteFolder(vaultDir: string, relPath: string): Promise<void> {
+  const dir = resolveVaultPath(vaultDir, relPath);
+  try {
+    await fs.rmdir(dir);
+  } catch (err) {
+    if (isErrno(err, 'ENOENT')) {
+      throw new VaultError(404, `Folder "${relPath}" does not exist.`);
+    }
+    if (isErrno(err, 'ENOTEMPTY') || isErrno(err, 'EEXIST') || isErrno(err, 'EPERM')) {
+      throw new VaultError(
+        409,
+        `Folder "${relPath}" is not empty. Move or delete its contents first.`,
+      );
+    }
+    throw err;
+  }
+}
+
+/**
  * Rename/move a note, then update every wikilink in the vault that pointed
  * at it (PROJECT.md §6: link consistency). Returns how many other files
  * were rewritten.
@@ -194,7 +227,6 @@ export async function renameNote(
     throw notFound(err, relPath);
   }
   const linksUpdated = await updateLinksAfterRename(vaultDir, relPath, newRelPath);
-  await removeEmptyDirs(vaultDir, path.dirname(from));
   return { linksUpdated };
 }
 
@@ -323,18 +355,8 @@ export async function deleteNote(vaultDir: string, relPath: string): Promise<voi
   } catch (err) {
     throw notFound(err, relPath);
   }
-  await removeEmptyDirs(vaultDir, path.dirname(file));
-}
-
-// Folders only exist through their notes; when the last note leaves,
-// remove the now-empty folders up to (but never including) the vault root.
-async function removeEmptyDirs(vaultDir: string, dir: string): Promise<void> {
-  let current = dir;
-  while (current !== vaultDir && current.startsWith(vaultDir + path.sep)) {
-    if ((await fs.readdir(current)).length > 0) return;
-    await fs.rmdir(current);
-    current = path.dirname(current);
-  }
+  // Folders are first-class and persist; an emptied folder stays until the
+  // user deletes it explicitly.
 }
 
 async function exists(file: string): Promise<boolean> {

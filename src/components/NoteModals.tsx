@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import * as api from '../api';
-import { toNotePath } from '../vaultTree';
+import { toFolderPath, toNotePath } from '../vaultTree';
 
 interface NoteNameModalProps {
   title: string;
@@ -87,6 +87,109 @@ export function NoteNameModal({
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+interface FolderNameModalProps {
+  initialValue: string;
+  onSubmit: (path: string) => Promise<void>;
+  onClose: () => void;
+}
+
+/** Name dialog for creating a folder. Server errors show inline. */
+export function FolderNameModal({ initialValue, onSubmit, onClose }: FolderNameModalProps) {
+  const [value, setValue] = useState(initialValue);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const path = toFolderPath(value);
+    if (path === '') {
+      setError('Enter a name for the folder.');
+      return;
+    }
+    setBusy(true);
+    try {
+      await onSubmit(path);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <div className="modal-title">New folder</div>
+        <input
+          className="modal-input"
+          value={value}
+          placeholder="Folder name"
+          onChange={(e) => {
+            setValue(e.target.value);
+            setError(null);
+          }}
+          ref={(el) => el?.focus()}
+        />
+        <div className="modal-hint">Use / for nested folders — e.g. Campaign/NPCs</div>
+        {error !== null && <div className="modal-error">{error}</div>}
+        <div className="modal-actions">
+          <button type="button" className="modal-btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="modal-btn primary" disabled={busy}>
+            Create
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+interface FolderDeleteModalProps {
+  path: string;
+  onConfirm: () => Promise<void>;
+  onClose: () => void;
+}
+
+/** Confirm deleting a folder. The server only removes empty folders and says
+ *  so inline if the folder still holds notes. */
+export function FolderDeleteModal({ path, onConfirm, onClose }: FolderDeleteModalProps) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const confirm = async () => {
+    setBusy(true);
+    try {
+      await onConfirm();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-title">Delete folder</div>
+        <p className="modal-text">
+          Delete the folder “{path}”? Only empty folders can be removed — move or delete its
+          notes first.
+        </p>
+        {error !== null && <div className="modal-error">{error}</div>}
+        <div className="modal-actions">
+          <button type="button" className="modal-btn" onClick={onClose} ref={(el) => el?.focus()}>
+            Cancel
+          </button>
+          <button type="button" className="modal-btn danger" disabled={busy} onClick={confirm}>
+            Delete
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -179,6 +179,62 @@ The land, its people, and what a traveler notices first.
 - [ ]
 `;
 
+const race = `---
+size:
+speed: 30 ft
+lifespan:
+languages:
+---
+# {{name}}
+
+> *A one-line impression of the {{name}} as a people.*
+
+## Overview
+
+Who they are at a glance — origin, temperament, and how other peoples see them.
+
+## Appearance
+
+Height, build, coloring, and the features that mark a {{name}} at first sight.
+
+## Society and culture
+
+How they live: family and clan structure, values, faith, crafts, and taboos.
+
+## History
+
+Where they came from and the events that shaped them.
+
+## Homelands and spread
+
+Where the {{name}} are found — heartlands, diaspora, and the places they rarely go.
+
+## Racial traits
+
+\`\`\`table
+| Trait          | Detail |
+| -------------- | ------ |
+| Ability scores |        |
+| Size           |        |
+| Speed          |        |
+| Senses         |        |
+| Languages      |        |
+\`\`\`
+
+## Names
+
+- **Given:**
+- **Family / clan:**
+
+## Notable members
+
+- [[Someone of note]] — why they matter
+
+## Adventure hooks
+
+- [ ] A reason a {{name}} takes to the road
+`;
+
 const shop = `---
 location:
 owner:
@@ -309,6 +365,7 @@ export const builtinTemplates: readonly (TemplateOption & { content: string })[]
   { id: 'session', name: 'Session log', content: session },
   { id: 'location', name: 'Location', content: location },
   { id: 'region', name: 'Region', content: region },
+  { id: 'race', name: 'Race / ancestry', content: race },
   { id: 'shop', name: 'Shop', content: shop },
   { id: 'event', name: 'Event / festival', content: event },
   { id: 'quest', name: 'Quest', content: quest },

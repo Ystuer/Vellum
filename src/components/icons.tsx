@@ -47,6 +47,15 @@ export function FolderIcon({ size = 12 }: IconProps) {
   );
 }
 
+export function FolderPlusIcon({ size = 14 }: IconProps) {
+  return (
+    <svg {...base(size)} strokeLinejoin="round">
+      <path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1Z" />
+      <path d="M12 11v5M9.5 13.5h5" />
+    </svg>
+  );
+}
+
 export function MoonIcon({ size = 15 }: IconProps) {
   return (
     <svg {...base(size)}>

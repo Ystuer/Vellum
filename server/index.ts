@@ -12,7 +12,9 @@ import { parseConfig, readConfig, writeConfig } from './config.ts';
 import { buildGraph } from './graph.ts';
 import {
   collectTags,
+  createFolder,
   createNote,
+  deleteFolder,
   deleteNote,
   findBacklinks,
   listTree,
@@ -131,6 +133,17 @@ app.put('/api/note', async (c) => {
   const baseMtimeMs = optionalNumber(body, 'baseMtimeMs');
   const result: SaveResult = await writeNote(vaultDir, relPath, content, baseMtimeMs);
   return c.json(result);
+});
+
+app.post('/api/folder', async (c) => {
+  const body = await jsonBody(c);
+  await createFolder(vaultDir, requireString(body, 'path'));
+  return c.json({ ok: true }, 201);
+});
+
+app.delete('/api/folder', async (c) => {
+  await deleteFolder(vaultDir, c.req.query('path') ?? '');
+  return c.json({ ok: true });
 });
 
 app.post('/api/rename', async (c) => {

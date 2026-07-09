@@ -11,13 +11,21 @@ or opened in any other editor, and nothing breaks.
 ## Working with notes
 
 - **Create a note** with the **+** button, **Ctrl+N**, or the button in an empty vault.
-  Type \`folder/name\` to file it in a folder — folders are created for you, and
-  removed again when their last note leaves.
+  Type \`folder/name\` to file it in a folder — or right-click a folder and choose
+  *New note here…* to start with that folder filled in.
+- **Create a folder** with the folder button in the sidebar (or *New subfolder…*
+  from a folder's right-click menu). Folders are real: an empty folder stays put
+  until you remove it with *Delete folder* — which only works once it's empty, so
+  notes are never deleted by accident.
+- **Move notes** by dragging them onto a folder, onto another note (to join its
+  folder), or onto empty space in the tree (to move to the top level). Wikilinks
+  pointing at a moved note update automatically, just like a rename.
 - **Start from a template.** The new-note dialog offers built-in templates —
   **Character sheet**, **NPC**, **Session log**, **Location**, **Region**,
-  **Shop**, **Event / festival**, **Quest**, **Encounter** — that pre-fill the
-  whole structure, with \`{{name}}\` and \`{{date}}\` filled in. Any note you put
-  in a \`templates/\` folder becomes a template too.
+  **Race / ancestry**, **Shop**, **Event / festival**, **Quest**,
+  **Encounter** — that pre-fill the whole structure, with \`{{name}}\` and
+  \`{{date}}\` filled in. Any note you put in a \`templates/\` folder becomes a
+  template too.
 - **Rename or delete** a note by right-clicking it in the sidebar. When you rename a
   note, every \`[[wikilink]]\` in other notes that points at it is updated to match.
 - **Open** notes from the sidebar or with the quick switcher. Each note opens in a tab.

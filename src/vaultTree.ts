@@ -40,6 +40,12 @@ export function toNotePath(input: string): string {
   return trimmed.endsWith('.md') ? trimmed : `${trimmed}.md`;
 }
 
+/** Normalize folder input to a vault folder path: trim, strip surrounding and
+ *  doubled slashes, no extension. Returns '' for unusable input. */
+export function toFolderPath(input: string): string {
+  return input.trim().replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/');
+}
+
 export function flattenNotes(
   tree: VaultNode[],
   folderColors: Record<string, NodeColor>,
