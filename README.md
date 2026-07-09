@@ -89,9 +89,9 @@ character into the world with wikilinks. It's all one plain markdown file.
 
 The polished mock sheet (the "example" tab) remains the design reference the
 markdown sheet keeps growing toward — computed modifiers, dice rolling, and a
-dedicated sheet layout are next. After that per the
-[build order](docs/PROJECT.md#10-suggested-build-order): full-text search and the
-graph view.
+dedicated sheet layout are next. With that, every step of the
+[build order](docs/PROJECT.md#10-suggested-build-order) has shipped: search,
+graph view, and the DM tools included.
 
 ## Running it
 
