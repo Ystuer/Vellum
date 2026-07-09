@@ -38,6 +38,13 @@ export interface Backlink {
   snippet: string;
 }
 
+export interface SearchResult {
+  path: string;
+  name: string;
+  // Line around the first content match; empty when only the name matched.
+  snippet: string;
+}
+
 // The preset organization palette (PROJECT.md §7.4): each name maps to a
 // dark/light pair in the design tokens.
 export const NODE_COLORS = [

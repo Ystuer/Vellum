@@ -1,5 +1,6 @@
-import { useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import type { TagInfo } from '../../shared/types';
+import { searchVault } from '../api';
 import type { FlatNote } from '../vaultTree';
 import { SearchIcon } from './icons';
 
@@ -11,17 +12,71 @@ interface QuickSwitcherProps {
   onClose: () => void;
 }
 
+interface Row {
+  path: string;
+  name: string;
+  folder: string;
+  color: string;
+  snippet?: string;
+}
+
 const dotColor = (color: string): CSSProperties =>
   ({ '--dot-color': `var(--c-${color})` }) as CSSProperties;
+
+const SEARCH_DEBOUNCE_MS = 200;
 
 export function QuickSwitcher({ notes, tags, initialQuery, onSelect, onClose }: QuickSwitcherProps) {
   const [query, setQuery] = useState(initialQuery);
   const [highlighted, setHighlighted] = useState(0);
+  const [contentRows, setContentRows] = useState<Row[]>([]);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const needle = query.trim().toLowerCase();
 
-  // A leading # searches by tag instead of by note name.
-  let results: FlatNote[];
-  if (needle.startsWith('#')) {
+  // A leading ? searches note contents (server-side); a leading # searches tags.
+  const isFullText = needle.startsWith('?');
+  const fullTextQuery = query.trim().slice(1).trim();
+
+  useEffect(() => {
+    if (!isFullText || fullTextQuery === '') {
+      setContentRows([]);
+      setSearchError(null);
+      return;
+    }
+    let stale = false;
+    const timer = setTimeout(async () => {
+      try {
+        const { results } = await searchVault(fullTextQuery);
+        if (stale) return;
+        const byPath = new Map(notes.map((note) => [note.path, note]));
+        setContentRows(
+          results.map((result) => {
+            const note = byPath.get(result.path);
+            return {
+              path: result.path,
+              name: result.name,
+              folder: note?.folder ?? '',
+              color: note?.color ?? 'blue',
+              snippet: result.snippet,
+            };
+          }),
+        );
+        setSearchError(null);
+      } catch (err) {
+        if (stale) return;
+        setContentRows([]);
+        setSearchError(err instanceof Error ? err.message : 'Search failed.');
+      }
+    }, SEARCH_DEBOUNCE_MS);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [isFullText, fullTextQuery, notes]);
+
+  let results: Row[];
+  if (isFullText) {
+    results = contentRows;
+  } else if (needle.startsWith('#')) {
     const tagNeedle = needle.slice(1);
     const tagged = new Set(
       tags.filter((tag) => tag.name.startsWith(tagNeedle)).flatMap((tag) => tag.notes),
@@ -50,6 +105,17 @@ export function QuickSwitcher({ notes, tags, initialQuery, onSelect, onClose }: 
     }
   };
 
+  const emptyMessage = () => {
+    if (searchError !== null) return searchError;
+    if (notes.length === 0) return 'The vault is empty. Press Ctrl+N to create a note.';
+    if (isFullText) {
+      return fullTextQuery === ''
+        ? 'Type after the ? to search inside notes.'
+        : `No notes contain "${fullTextQuery}".`;
+    }
+    return `No notes match "${query.trim()}".`;
+  };
+
   return (
     <div className="overlay" onClick={onClose}>
       <div className="switcher" onClick={(e) => e.stopPropagation()}>
@@ -57,7 +123,7 @@ export function QuickSwitcher({ notes, tags, initialQuery, onSelect, onClose }: 
           <SearchIcon size={14} />
           <input
             className="switcher-input"
-            placeholder="Jump to a note… (# searches tags)"
+            placeholder="Jump to a note… (# searches tags, ? searches content)"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -79,15 +145,12 @@ export function QuickSwitcher({ notes, tags, initialQuery, onSelect, onClose }: 
               <span className="dot" style={dotColor(note.color)} />
               <span className="name">{note.name}</span>
               <span className="folder">{note.folder}</span>
+              {note.snippet !== undefined && note.snippet !== '' && (
+                <span className="switcher-snippet">{note.snippet}</span>
+              )}
             </div>
           ))}
-          {results.length === 0 && (
-            <div className="switcher-empty">
-              {notes.length === 0
-                ? 'The vault is empty. Press Ctrl+N to create a note.'
-                : `No notes match "${query.trim()}".`}
-            </div>
-          )}
+          {results.length === 0 && <div className="switcher-empty">{emptyMessage()}</div>}
         </div>
       </div>
     </div>

@@ -40,6 +40,7 @@ two ways out: **reload** (take the disk version, discard local edits) or **overw
 | Shortcut | Action |
 | --- | --- |
 | Ctrl+P | Quick switcher — jump to any note |
+| Ctrl+Shift+F | Search inside notes (full-text) |
 | Ctrl+N | New note |
 | Ctrl+S | Save now |
 | Esc | Close dialogs |
@@ -208,6 +209,10 @@ property pointing at it.
 Write \`#npc\`, \`#quest\`, \`#loose-end\` — anywhere in a note — and the tag shows
 up in the sidebar's tag pane with a count. Click a tag to list its notes, or
 type \`#\` in the quick switcher to search by tag.
+
+The quick switcher (**Ctrl+P**) matches note names as you type. Start the query
+with \`?\` (or press **Ctrl+Shift+F**) to search inside notes instead — every
+word must appear in the note, and each result shows the matching line.
 
 Right-click a top-level folder to give it a color; everything inside inherits
 the tint. The choice is stored in \`.ttrpg-vault.json\` inside the vault folder,

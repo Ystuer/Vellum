@@ -5,6 +5,7 @@ import type {
   Backlink,
   NoteContent,
   SaveResult,
+  SearchResult,
   TagInfo,
   VaultConfig,
   VaultInfo,
@@ -75,6 +76,9 @@ export const saveConfig = (config: VaultConfig) =>
   request<{ ok: true }>('/api/config', { ...json(config), method: 'PUT' });
 
 export const fetchTags = () => request<{ tags: TagInfo[] }>('/api/tags');
+
+export const searchVault = (query: string) =>
+  request<{ results: SearchResult[] }>(`/api/search?q=${encodeURIComponent(query)}`);
 
 export const uploadAttachment = (name: string, dataBase64: string) =>
   request<{ fileName: string }>('/api/attachment', json({ name, dataBase64 }));

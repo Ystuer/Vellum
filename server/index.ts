@@ -17,6 +17,7 @@ import {
   listTree,
   readNote,
   renameNote,
+  searchVault,
   VaultError,
   writeNote,
 } from './vault.ts';
@@ -150,6 +151,11 @@ app.put('/api/config', async (c) => {
 });
 
 app.get('/api/tags', async (c) => c.json({ tags: await collectTags(vaultDir) }));
+
+app.get('/api/search', async (c) => {
+  const query = c.req.query('q') ?? '';
+  return c.json({ results: await searchVault(vaultDir, query) });
+});
 
 app.get('/api/backlinks', async (c) => {
   const relPath = c.req.query('path') ?? '';

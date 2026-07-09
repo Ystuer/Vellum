@@ -51,6 +51,8 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
 
 ### Navigation and organization
 - **Quick switcher** (Ctrl+P) with keyboard navigation and tag search.
+- **Full-text search** (Ctrl+Shift+F, or `?` in the switcher) finds every note
+  containing all your search words, with the matching line shown per result.
 - **Folder colors.** Right-click a top-level folder to pick one of fifteen preset
   colors; everything inside inherits the tint. Stored in `.ttrpg-vault.json` inside
   the vault — notes are never touched.
