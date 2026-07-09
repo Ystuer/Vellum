@@ -64,6 +64,16 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
 - **Encounters.** An Encounter template with a sortable initiative tracker,
   monster wikilinks, treasure table, and a secret block for the twist.
 
+### Import and export
+- **Compile screen.** Pick notes, arrange the chosen ones in any order (drag or
+  arrows), and export the set — the order applies to that export only.
+- **PDF.** Exports through the browser's print-to-PDF, using the app's own
+  rendering. No extra dependency, output matches the preview.
+- **Markdown zip.** Exports the selected notes as individual `.md` files
+  numbered `1-`, `2-`, … to preserve order — re-importable into any vault.
+- **Import.** Brings external `.md` files or a previously exported zip back into
+  the vault, with collision-safe names (never overwrites).
+
 ### Navigation and organization
 - **Quick switcher** (Ctrl+P) with keyboard navigation and tag search.
 - **Full-text search** (Ctrl+Shift+F, or `?` in the switcher) finds every note

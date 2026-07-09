@@ -238,6 +238,24 @@ but nothing is encrypted either. It's staging, not security.
 (sort by the Init column as they roll), monster links, a treasure table with
 a claimed column, and a secret block for the twist.
 
+## Importing and exporting
+
+The **import/export icon** in the sidebar opens a screen for moving notes in
+and out of the vault.
+
+- **Export.** Pick notes on the left, arrange the chosen ones in any order on
+  the right (drag them, or use the arrows), then export the set as a single
+  **PDF** (this opens your browser's print dialog — choose *Save as PDF*) or as
+  a **zip of Markdown files** numbered \`1-\`, \`2-\`, … so the order survives.
+  The order you set applies to that export only; it doesn't reorder the vault.
+- **Import.** *Import notes…* brings external \`.md\` files — or a zip you
+  exported earlier — into the vault. Names that clash with existing notes get a
+  \` (2)\` suffix rather than overwriting anything.
+
+The PDF is built from the same rendering you see in the preview. Frontmatter
+property cards aren't included in the PDF (they render only in the note view) —
+export as a zip if you need the raw files with everything intact.
+
 ## Tags and folder colors
 
 Write \`#npc\`, \`#quest\`, \`#loose-end\` — anywhere in a note — and the tag shows

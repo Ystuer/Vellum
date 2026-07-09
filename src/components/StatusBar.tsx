@@ -1,6 +1,6 @@
 import type { OpenNote } from '../useVault';
 
-export type ViewKind = 'note' | 'demo' | 'guide' | 'graph' | 'none';
+export type ViewKind = 'note' | 'demo' | 'guide' | 'graph' | 'export' | 'none';
 
 interface StatusBarProps {
   kind: ViewKind;
@@ -35,6 +35,15 @@ export function StatusBar({ kind, note, backlinksCount, onReload, onOverwrite }:
     return (
       <div className="statusbar">
         <span>Graph · drag to arrange, scroll to zoom, click a note to open it</span>
+        <span className="statusbar-spacer" />
+      </div>
+    );
+  }
+
+  if (kind === 'export') {
+    return (
+      <div className="statusbar">
+        <span>Import &amp; export · arrange notes, then export as PDF or a zip</span>
         <span className="statusbar-spacer" />
       </div>
     );

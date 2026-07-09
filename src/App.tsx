@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Backlink, TagInfo, VaultConfig } from '../shared/types';
 import * as api from './api';
 import { BacklinksPanel, type BacklinkItem } from './components/BacklinksPanel';
+import { ExportView } from './components/ExportView';
 import { GraphView } from './components/GraphView';
 import { GuideView } from './components/GuideView';
 import { ConfirmDeleteModal, NoteNameModal } from './components/NoteModals';
@@ -19,7 +20,12 @@ import { flattenNotes, resolveFolderColors, toNotePath, type NodeColor } from '.
 
 // Tabs are lightweight references; only the active note is held in memory
 // (useVault flushes and reloads when the active tab changes).
-type TabItem = { kind: 'demo' } | { kind: 'guide' } | { kind: 'graph' } | { kind: 'note'; path: string };
+type TabItem =
+  | { kind: 'demo' }
+  | { kind: 'guide' }
+  | { kind: 'graph' }
+  | { kind: 'export' }
+  | { kind: 'note'; path: string };
 
 const tabId = (tab: TabItem) => (tab.kind === 'note' ? `note:${tab.path}` : tab.kind);
 
@@ -130,7 +136,7 @@ export default function App() {
   );
 
   const openAuxTab = useCallback(
-    (kind: 'demo' | 'guide' | 'graph') => {
+    (kind: 'demo' | 'guide' | 'graph' | 'export') => {
       setTabs((prev) => (prev.some((tab) => tab.kind === kind) ? prev : [...prev, { kind }]));
       activateTab({ kind });
     },
@@ -201,6 +207,7 @@ export default function App() {
     if (tab.kind === 'demo') return { id: 'demo', name: 'Kaelith Vane', color: 'blue', badge: 'example' };
     if (tab.kind === 'guide') return { id: 'guide', name: 'Guide' };
     if (tab.kind === 'graph') return { id: 'graph', name: 'Graph' };
+    if (tab.kind === 'export') return { id: 'export', name: 'Import & export' };
     const meta = notes.find((note) => note.path === tab.path);
     return {
       id: tabId(tab),
@@ -345,6 +352,7 @@ export default function App() {
           onNewNote={() => setModal({ kind: 'create' })}
           onOpenGuide={() => openAuxTab('guide')}
           onOpenGraph={() => openAuxTab('graph')}
+          onOpenExport={() => openAuxTab('export')}
           onAddExample={() => void addExampleNote()}
           onRenameNote={(path) => setModal({ kind: 'rename', path })}
           onDeleteNote={(path) => setModal({ kind: 'delete', path })}
@@ -380,6 +388,8 @@ export default function App() {
             <GuideView wikilinks={wikilinks} />
           ) : activeTab?.kind === 'graph' ? (
             <GraphView notes={notes} onOpenNote={openNoteTab} />
+          ) : activeTab?.kind === 'export' ? (
+            <ExportView notes={notes} wikilinks={wikilinks} onImported={() => void vault.refresh()} />
           ) : activeTab?.kind === 'demo' ? (
             <div className="note-scroll">
               <div className="demo-banner">

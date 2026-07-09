@@ -103,6 +103,15 @@ export function EyeOffIcon({ size = 15 }: IconProps) {
   );
 }
 
+export function ExportIcon({ size = 14 }: IconProps) {
+  return (
+    <svg {...base(size)} strokeLinejoin="round">
+      <path d="M12 3v10M8.5 6.5 12 3l3.5 3.5" />
+      <path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" />
+    </svg>
+  );
+}
+
 export function CheckIcon({ size = 12 }: IconProps) {
   return (
     <svg {...base(size)} strokeWidth={3} strokeLinejoin="round">

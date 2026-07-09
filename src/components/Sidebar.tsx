@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { NODE_COLORS, type TagInfo, type VaultNode } from '../../shared/types';
 import { topLevelColor, type NodeColor } from '../vaultTree';
-import { BookIcon, FolderIcon, GraphIcon, PlusIcon, SearchIcon } from './icons';
+import { BookIcon, ExportIcon, FolderIcon, GraphIcon, PlusIcon, SearchIcon } from './icons';
 
 interface SidebarProps {
   vaultName: string;
@@ -16,6 +16,7 @@ interface SidebarProps {
   onNewNote: () => void;
   onOpenGuide: () => void;
   onOpenGraph: () => void;
+  onOpenExport: () => void;
   onAddExample: () => void;
   onRenameNote: (path: string) => void;
   onDeleteNote: (path: string) => void;
@@ -107,6 +108,7 @@ export function Sidebar({
   onNewNote,
   onOpenGuide,
   onOpenGraph,
+  onOpenExport,
   onAddExample,
   onRenameNote,
   onDeleteNote,
@@ -141,6 +143,9 @@ export function Sidebar({
         <div className="vault-name">{vaultName}</div>
         <button className="icon-btn" title="Open graph" onClick={onOpenGraph}>
           <GraphIcon />
+        </button>
+        <button className="icon-btn" title="Import & export" onClick={onOpenExport}>
+          <ExportIcon />
         </button>
         <button className="icon-btn" title="Open guide" onClick={onOpenGuide}>
           <BookIcon />
