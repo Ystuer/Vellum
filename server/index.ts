@@ -9,6 +9,7 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { NoteContent, SaveResult, VaultInfo } from '../shared/types.ts';
 import { readAttachment, saveAttachment } from './attachments.ts';
 import { parseConfig, readConfig, writeConfig } from './config.ts';
+import { buildGraph } from './graph.ts';
 import {
   collectTags,
   createNote,
@@ -156,6 +157,8 @@ app.get('/api/search', async (c) => {
   const query = c.req.query('q') ?? '';
   return c.json({ results: await searchVault(vaultDir, query) });
 });
+
+app.get('/api/graph', async (c) => c.json(await buildGraph(vaultDir)));
 
 app.get('/api/backlinks', async (c) => {
   const relPath = c.req.query('path') ?? '';

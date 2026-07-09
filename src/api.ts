@@ -3,6 +3,7 @@
 import type {
   ApiErrorBody,
   Backlink,
+  GraphData,
   NoteContent,
   SaveResult,
   SearchResult,
@@ -79,6 +80,8 @@ export const fetchTags = () => request<{ tags: TagInfo[] }>('/api/tags');
 
 export const searchVault = (query: string) =>
   request<{ results: SearchResult[] }>(`/api/search?q=${encodeURIComponent(query)}`);
+
+export const fetchGraph = () => request<GraphData>('/api/graph');
 
 export const uploadAttachment = (name: string, dataBase64: string) =>
   request<{ fileName: string }>('/api/attachment', json({ name, dataBase64 }));

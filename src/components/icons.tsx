@@ -73,6 +73,17 @@ export function BookIcon({ size = 14 }: IconProps) {
   );
 }
 
+export function GraphIcon({ size = 14 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <circle cx="5" cy="6" r="2.5" />
+      <circle cx="18" cy="5" r="2.5" />
+      <circle cx="12" cy="18" r="2.5" />
+      <path d="M7.3 7.2 10.6 16M15.9 6.6 13.6 16M7.5 6.3l8-1" />
+    </svg>
+  );
+}
+
 export function CheckIcon({ size = 12 }: IconProps) {
   return (
     <svg {...base(size)} strokeWidth={3} strokeLinejoin="round">

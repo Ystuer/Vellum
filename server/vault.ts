@@ -216,7 +216,7 @@ async function updateLinksAfterRename(
 }
 
 // Absolute paths of every .md file in the vault (skipping dot entries).
-async function walkMarkdownFiles(dir: string): Promise<string[]> {
+export async function walkMarkdownFiles(dir: string): Promise<string[]> {
   const files: string[] = [];
   for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
     if (entry.name.startsWith('.')) continue;

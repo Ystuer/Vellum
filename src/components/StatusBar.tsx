@@ -1,6 +1,6 @@
 import type { OpenNote } from '../useVault';
 
-export type ViewKind = 'note' | 'demo' | 'guide' | 'none';
+export type ViewKind = 'note' | 'demo' | 'guide' | 'graph' | 'none';
 
 interface StatusBarProps {
   kind: ViewKind;
@@ -26,6 +26,15 @@ export function StatusBar({ kind, note, backlinksCount, onReload, onOverwrite }:
     return (
       <div className="statusbar">
         <span>Guide · built-in reference</span>
+        <span className="statusbar-spacer" />
+      </div>
+    );
+  }
+
+  if (kind === 'graph') {
+    return (
+      <div className="statusbar">
+        <span>Graph · drag to arrange, scroll to zoom, click a note to open it</span>
         <span className="statusbar-spacer" />
       </div>
     );

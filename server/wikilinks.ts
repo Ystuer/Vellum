@@ -25,6 +25,19 @@ export function findFirstLinkTo(content: string, notePath: string): number | nul
   return null;
 }
 
+/** Targets of every non-embed wikilink in `content`, anchors/aliases stripped. */
+export function extractLinkTargets(content: string): string[] {
+  const targets: string[] = [];
+  for (const match of content.matchAll(WIKILINK)) {
+    if (match[1] === '!') continue; // embeds point at attachments, not notes
+    const inner = match[2];
+    const tailStart = inner.search(/[#|]/);
+    const target = (tailStart === -1 ? inner : inner.slice(0, tailStart)).trim();
+    if (target !== '') targets.push(target);
+  }
+  return targets;
+}
+
 /**
  * Update every wikilink in `content` that points at `oldPath` to point at
  * `newPath` instead. Name-style links stay name-style, path-style links stay

@@ -45,6 +45,22 @@ export interface SearchResult {
   snippet: string;
 }
 
+export interface GraphNode {
+  path: string;
+  name: string;
+}
+
+// Source and target are note paths; only resolved links appear.
+export interface GraphLink {
+  source: string;
+  target: string;
+}
+
+export interface GraphData {
+  nodes: GraphNode[];
+  links: GraphLink[];
+}
+
 // The preset organization palette (PROJECT.md §7.4): each name maps to a
 // dark/light pair in the design tokens.
 export const NODE_COLORS = [

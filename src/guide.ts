@@ -181,6 +181,11 @@ The panel on the right lists **linked mentions**: every note that links to the
 one you're reading. Renaming a note keeps all wikilinks pointing at it up to
 date, and deleting warns you when other notes still link there.
 
+The **graph** (the network icon in the sidebar) draws the whole vault: every
+note is a dot tinted with its folder color and sized by its connections,
+every wikilink a line. Drag nodes to arrange, scroll to zoom, hover to
+highlight a note's neighborhood, and click a note to open it.
+
 ## Properties
 
 Start a note with a YAML frontmatter block and it renders as an editable

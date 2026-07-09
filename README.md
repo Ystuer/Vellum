@@ -48,6 +48,9 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
   deleting warns when links would break.
 - **Tags.** `#tags` written anywhere in a note fill the sidebar's tag pane; click a
   tag (or type `#` in the quick switcher) to filter notes by tag.
+- **Graph view.** The whole vault as a force-directed graph — notes as dots
+  (folder-colored, sized by connections), wikilinks as lines. Drag to arrange,
+  scroll to zoom, hover to highlight a neighborhood, click to open the note.
 
 ### Navigation and organization
 - **Quick switcher** (Ctrl+P) with keyboard navigation and tag search.
