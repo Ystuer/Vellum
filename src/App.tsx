@@ -29,6 +29,10 @@ type Modal =
   | { kind: 'delete'; path: string }
   | null;
 
+// Player view survives reloads — a DM mid-session shouldn't leak secrets
+// because the browser refreshed.
+const PLAYER_VIEW_KEY = 'ttrpg-vault.playerView';
+
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const vault = useVault();
@@ -37,6 +41,17 @@ export default function App() {
   const [modal, setModal] = useState<Modal>(null);
   const [tabs, setTabs] = useState<TabItem[]>([{ kind: 'demo' }]);
   const [activeId, setActiveId] = useState<string | null>('demo');
+  const [playerView, setPlayerView] = useState(
+    () => localStorage.getItem(PLAYER_VIEW_KEY) === '1',
+  );
+
+  const togglePlayerView = useCallback(() => {
+    setPlayerView((current) => {
+      const next = !current;
+      localStorage.setItem(PLAYER_VIEW_KEY, next ? '1' : '0');
+      return next;
+    });
+  }, []);
 
   const { openNote, closeNote, saveNow } = vault;
 
@@ -122,6 +137,23 @@ export default function App() {
     [activateTab],
   );
 
+  // Ctrl+D: today's session note — created from the session template on
+  // first use, opened directly afterwards (PROJECT.md §8).
+  const vaultCreate = vault.create;
+  const openTodaysSession = useCallback(async () => {
+    const date = new Date().toISOString().slice(0, 10);
+    const name = `Session ${date}`;
+    const path = `Sessions/${name}.md`;
+    const template = builtinTemplates.find((t) => t.id === 'session')?.content ?? '';
+    try {
+      await vaultCreate(path, applyTemplate(template, name));
+    } catch {
+      // Already exists (409) or the server is down — opening the tab shows
+      // the existing note or surfaces the error in the note view.
+    }
+    openNoteTab(path);
+  }, [vaultCreate, openNoteTab]);
+
   const closeTab = useCallback(
     (id: string) => {
       const index = tabs.findIndex((tab) => tabId(tab) === id);
@@ -153,6 +185,9 @@ export default function App() {
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         void saveNow();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        void openTodaysSession();
       } else if (e.key === 'Escape') {
         setSwitcherQuery(null);
         setModal(null);
@@ -160,7 +195,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [saveNow]);
+  }, [saveNow, openTodaysSession]);
 
   const tabDescs: TabDesc[] = tabs.map((tab) => {
     if (tab.kind === 'demo') return { id: 'demo', name: 'Kaelith Vane', color: 'blue', badge: 'example' };
@@ -327,10 +362,17 @@ export default function App() {
             onClose={closeTab}
             theme={theme}
             onToggleTheme={toggleTheme}
+            playerView={playerView}
+            onTogglePlayerView={togglePlayerView}
           />
           {activeTab?.kind === 'note' ? (
             vault.open && vault.open.path === activeTab.path ? (
-              <NoteView note={vault.open} onChange={vault.edit} wikilinks={wikilinks} />
+              <NoteView
+                note={vault.open}
+                onChange={vault.edit}
+                wikilinks={wikilinks}
+                playerView={playerView}
+              />
             ) : (
               <div className="note-loading" />
             )

@@ -18,8 +18,8 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
   which appear and disappear with their notes.
 - **Templates.** New notes can start from built-in templates — **Character sheet**,
   **NPC**, **Session log**, **Location**, **Region**, **Shop**, **Event / festival**,
-  **Quest** — with `{{name}}` and `{{date}}` filled in. Notes in a `templates/`
-  folder in the vault become templates of your own.
+  **Quest**, **Encounter** — with `{{name}}` and `{{date}}` filled in. Notes in a
+  `templates/` folder in the vault become templates of your own.
 - **Safe saves.** Autosave as you type (Ctrl+S to force), atomic writes, and
   reload-or-overwrite protection when a file changed on disk behind the app's back.
 
@@ -51,6 +51,18 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
 - **Graph view.** The whole vault as a force-directed graph — notes as dots
   (folder-colored, sized by connections), wikilinks as lines. Drag to arrange,
   scroll to zoom, hover to highlight a neighborhood, click to open the note.
+
+### Running a game
+- **Secrets.** A ` ```secret ` fenced block renders as a "DM only" callout; a
+  `secret: true` frontmatter flag marks a whole note as hidden.
+- **Player view.** One click (the eye icon) hides every secret block, hides
+  secret notes' content, and collapses to a clean reading pane — safe for a
+  screen players can see. In other editors secrets are plain fenced blocks:
+  staging, not encryption.
+- **Session notes.** Ctrl+D opens today's session note, created from the
+  session log template on first use.
+- **Encounters.** An Encounter template with a sortable initiative tracker,
+  monster wikilinks, treasure table, and a secret block for the twist.
 
 ### Navigation and organization
 - **Quick switcher** (Ctrl+P) with keyboard navigation and tag search.

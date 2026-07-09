@@ -16,10 +16,12 @@ interface NoteViewProps {
   note: OpenNote;
   onChange: (content: string) => void;
   wikilinks: WikilinkHandlers;
+  /** Player view: reading pane only, ```secret blocks and secret notes hidden. */
+  playerView: boolean;
 }
 
 /** Split pane: raw markdown on the left, properties + rendered preview right. */
-export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
+export function NoteView({ note, onChange, wikilinks, playerView }: NoteViewProps) {
   const onDropImages = useCallback(async (files: File[]) => {
     const snippets: string[] = [];
     for (const file of files) {
@@ -79,16 +81,28 @@ export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
     );
   }
 
+  // `secret: true` in the frontmatter hides the whole note from player view.
+  if (playerView && props !== null && props.secret === true) {
+    return (
+      <div className="note-hidden">
+        <p>This note is hidden in player view.</p>
+        <p className="tree-empty-hint">Switch back to DM view (the eye icon) to see it.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="note-split">
-      <div className="note-pane">
-        <MarkdownEditor
-          key={note.path}
-          value={note.content}
-          onChange={onChange}
-          onDropImages={onDropImages}
-        />
-      </div>
+      {!playerView && (
+        <div className="note-pane">
+          <MarkdownEditor
+            key={note.path}
+            value={note.content}
+            onChange={onChange}
+            onDropImages={onDropImages}
+          />
+        </div>
+      )}
       <div className="note-pane preview-pane">
         {raw !== null && (
           <div className="props-wrap">
@@ -111,6 +125,7 @@ export function NoteView({ note, onChange, wikilinks }: NoteViewProps) {
             wikilinks={wikilinks}
             onEditSource={spliceBody}
             onToggleTask={toggleTask}
+            hideSecrets={playerView}
           />
         )}
       </div>

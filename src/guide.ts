@@ -15,9 +15,9 @@ or opened in any other editor, and nothing breaks.
   removed again when their last note leaves.
 - **Start from a template.** The new-note dialog offers built-in templates —
   **Character sheet**, **NPC**, **Session log**, **Location**, **Region**,
-  **Shop**, **Event / festival**, **Quest** — that pre-fill the whole
-  structure, with \`{{name}}\` and \`{{date}}\` filled in. Any note you put in a
-  \`templates/\` folder becomes a template too.
+  **Shop**, **Event / festival**, **Quest**, **Encounter** — that pre-fill the
+  whole structure, with \`{{name}}\` and \`{{date}}\` filled in. Any note you put
+  in a \`templates/\` folder becomes a template too.
 - **Rename or delete** a note by right-clicking it in the sidebar. When you rename a
   note, every \`[[wikilink]]\` in other notes that points at it is updated to match.
 - **Open** notes from the sidebar or with the quick switcher. Each note opens in a tab.
@@ -42,6 +42,7 @@ two ways out: **reload** (take the disk version, discard local edits) or **overw
 | Ctrl+P | Quick switcher — jump to any note |
 | Ctrl+Shift+F | Search inside notes (full-text) |
 | Ctrl+N | New note |
+| Ctrl+D | Today's session note (created on first use) |
 | Ctrl+S | Save now |
 | Esc | Close dialogs |
 
@@ -208,6 +209,34 @@ plain YAML in the file. Remove the last property and the block disappears.
 A \`portrait\` property adds a portrait box next to the card — drop an image on
 it (or click to pick one) and the file lands in \`attachments/\` with the
 property pointing at it.
+
+## Running a game (DM tools)
+
+**Secrets.** Fence a block with the language \`secret\` and it renders as a
+violet "DM only" callout:
+
+\`\`\`\`
+\`\`\`secret
+The innkeeper is the collector's informant.
+\`\`\`
+\`\`\`\`
+
+The **eye icon** in the tab bar switches to **player view**: secret blocks
+vanish from the preview, the raw-markdown pane hides (reading view only), and
+any note with \`secret: true\` in its frontmatter shows nothing at all — safe
+for a screen players can see. The choice sticks until you switch back. Notes
+still appear in the sidebar and search by name, so keep truly secret notes
+blandly named.
+
+In other editors a secret block is just a fenced code block — nothing breaks,
+but nothing is encrypted either. It's staging, not security.
+
+**Session notes.** **Ctrl+D** opens today's session note, creating
+\`Sessions/Session <date>\` from the session log template the first time.
+
+**Encounters.** The **Encounter** template sets up an initiative tracker
+(sort by the Init column as they roll), monster links, a treasure table with
+a claimed column, and a secret block for the twist.
 
 ## Tags and folder colors
 

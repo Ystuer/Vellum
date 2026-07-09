@@ -22,16 +22,18 @@ interface MarkdownPreviewProps {
   onEditSource?: (from: number, to: number, replacement: string) => void;
   /** Flip the task checkbox whose list item starts at this source offset. */
   onToggleTask?: (offset: number) => void;
+  /** Player view: drop ```secret blocks from the output entirely. */
+  hideSecrets?: boolean;
 }
 
-/** The inner text of a ```table fence, or null when `pre` holds anything else. */
-function tableSource(node: Element | undefined): string | null {
+/** The inner text of a fence with the given language, or null otherwise. */
+function fencedSource(node: Element | undefined, language: string): string | null {
   const child = node?.children[0];
   if (!child || child.type !== 'element' || child.tagName !== 'code') return null;
   const className = child.properties.className;
-  if (!Array.isArray(className) || !className.includes('language-table')) return null;
+  if (!Array.isArray(className) || !className.includes(`language-${language}`)) return null;
   const text = child.children[0];
-  if (text === undefined) return ''; // empty block → the invalid-table hint
+  if (text === undefined) return ''; // empty block
   return text.type === 'text' ? text.value.replace(/\n$/, '') : null;
 }
 
@@ -47,6 +49,7 @@ export function MarkdownPreview({
   wikilinks,
   onEditSource,
   onToggleTask,
+  hideSecrets,
 }: MarkdownPreviewProps) {
   return (
     <div className="preview">
@@ -107,7 +110,7 @@ export function MarkdownPreview({
             );
           },
           pre: ({ node, children, ...rest }) => {
-            const source = tableSource(node);
+            const source = fencedSource(node, 'table');
             if (source !== null) {
               const from = node?.position?.start.offset;
               const to = node?.position?.end.offset;
@@ -117,6 +120,18 @@ export function MarkdownPreview({
                       onEditSource(from, to, '```table\n' + serialized + '\n```')
                   : undefined;
               return <TableBlockView source={source} onCommit={commit} />;
+            }
+            const secret = fencedSource(node, 'secret');
+            if (secret !== null) {
+              if (hideSecrets === true) return null;
+              // Rendered read-only: table/checkbox offsets inside the fence
+              // don't map to the outer note, so no interactive edits here.
+              return (
+                <div className="secret-block">
+                  <div className="secret-label">DM only</div>
+                  <MarkdownPreview markdown={secret} wikilinks={wikilinks} />
+                </div>
+              );
             }
             return <pre {...rest}>{children}</pre>;
           },

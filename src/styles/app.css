@@ -2155,3 +2155,51 @@ button.tag-chip {
   color: var(--text-3);
   pointer-events: none;
 }
+
+/* DM secrets and player view */
+
+.secret-block {
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--c-violet);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  background: color-mix(in srgb, var(--c-violet) 4%, transparent);
+}
+
+.secret-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-violet);
+  margin-bottom: 4px;
+}
+
+.secret-block .preview {
+  padding: 0;
+}
+
+.player-view-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--c-violet);
+  white-space: nowrap;
+}
+
+.icon-btn.player-view-on {
+  color: var(--c-violet);
+}
+
+.note-hidden {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 13.5px;
+}

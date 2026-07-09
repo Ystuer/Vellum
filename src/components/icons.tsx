@@ -84,6 +84,25 @@ export function GraphIcon({ size = 14 }: IconProps) {
   );
 }
 
+export function EyeIcon({ size = 15 }: IconProps) {
+  return (
+    <svg {...base(size)} strokeLinejoin="round">
+      <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </svg>
+  );
+}
+
+export function EyeOffIcon({ size = 15 }: IconProps) {
+  return (
+    <svg {...base(size)} strokeLinejoin="round">
+      <path d="M4 4l16 16" />
+      <path d="M10.3 5.7A11 11 0 0 1 12 5.5c6.5 0 10 6.5 10 6.5a17.5 17.5 0 0 1-3 3.9M6.6 6.6A16 16 0 0 0 2 12s3.5 6.5 10 6.5a10.6 10.6 0 0 0 4-.8" />
+      <path d="M9.9 9.9a2.8 2.8 0 0 0 4 4" />
+    </svg>
+  );
+}
+
 export function CheckIcon({ size = 12 }: IconProps) {
   return (
     <svg {...base(size)} strokeWidth={3} strokeLinejoin="round">

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Theme } from '../theme';
 import type { NodeColor } from '../vaultTree';
-import { CloseIcon, MoonIcon, SunIcon } from './icons';
+import { CloseIcon, EyeIcon, EyeOffIcon, MoonIcon, SunIcon } from './icons';
 
 export interface TabDesc {
   id: string;
@@ -17,12 +17,23 @@ interface TabBarProps {
   onClose: (id: string) => void;
   theme: Theme;
   onToggleTheme: () => void;
+  playerView: boolean;
+  onTogglePlayerView: () => void;
 }
 
 const dotColor = (color: string): CSSProperties =>
   ({ '--dot-color': `var(--c-${color})` }) as CSSProperties;
 
-export function TabBar({ tabs, activeId, onSelect, onClose, theme, onToggleTheme }: TabBarProps) {
+export function TabBar({
+  tabs,
+  activeId,
+  onSelect,
+  onClose,
+  theme,
+  onToggleTheme,
+  playerView,
+  onTogglePlayerView,
+}: TabBarProps) {
   return (
     <div className="tabbar">
       {tabs.map((tab) => (
@@ -47,6 +58,14 @@ export function TabBar({ tabs, activeId, onSelect, onClose, theme, onToggleTheme
         </div>
       ))}
       <div className="tabbar-spacer" />
+      {playerView && <span className="player-view-badge">player view</span>}
+      <button
+        className={playerView ? 'icon-btn player-view-on' : 'icon-btn'}
+        title={playerView ? 'Player view — secrets hidden. Switch to DM view' : 'Switch to player view (hides secrets)'}
+        onClick={onTogglePlayerView}
+      >
+        {playerView ? <EyeOffIcon /> : <EyeIcon />}
+      </button>
       <button className="icon-btn" title="Toggle theme" onClick={onToggleTheme}>
         {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
       </button>

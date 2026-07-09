@@ -237,6 +237,48 @@ The story or custom behind it, and who observes it.
 - [ ] What could go wrong this year
 `;
 
+const encounter = `---
+location:
+status: planned
+---
+# {{name}}
+
+## Setup
+
+Where it happens, why it starts, and what the players see first.
+
+\`\`\`secret
+The real stakes, hidden mechanics, or the twist — players never see this
+block in player view.
+\`\`\`
+
+## Initiative
+
+Sort by the Init column once everyone has rolled:
+
+\`\`\`table
+| Combatant | Init:number | HP:number | AC:number | Notes |
+| --------- | ----------- | --------- | --------- | ----- |
+|           |             |           |           |       |
+\`\`\`
+
+## Monsters
+
+- [[A monster or NPC]] — stat reference and tactics
+
+## Treasure
+
+\`\`\`table
+| Item | Qty:number | Value (gp):number | Claimed:checkbox |
+| ---- | ---------- | ----------------- | ---------------- |
+|      |            |                   | [ ]              |
+\`\`\`
+
+## Aftermath
+
+- [ ] What changed in the world
+`;
+
 const quest = `---
 status: open
 giver:
@@ -270,4 +312,5 @@ export const builtinTemplates: readonly (TemplateOption & { content: string })[]
   { id: 'shop', name: 'Shop', content: shop },
   { id: 'event', name: 'Event / festival', content: event },
   { id: 'quest', name: 'Quest', content: quest },
+  { id: 'encounter', name: 'Encounter', content: encounter },
 ];
