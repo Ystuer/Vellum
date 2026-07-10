@@ -2,11 +2,9 @@
 // allowlist of operations — no generic path/command endpoints (docs/PROJECT.md §9.1).
 
 import { serve } from '@hono/node-server';
-import * as fs from 'node:fs/promises';
-import * as path from 'node:path';
 import { Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
-import type { NoteContent, SaveResult, VaultInfo } from '../shared/types.ts';
+import type { NoteContent, SaveResult, VaultInfo, VaultsInfo } from '../shared/types.ts';
 import { readAttachment, saveAttachment } from './attachments.ts';
 import { parseConfig, readConfig, writeConfig } from './config.ts';
 import { buildGraph } from './graph.ts';
@@ -24,6 +22,15 @@ import {
   VaultError,
   writeNote,
 } from './vault.ts';
+import {
+  activeVaultDir,
+  createVault,
+  getActiveVault,
+  getVaultsRoot,
+  initVaults,
+  listVaults,
+  setActiveVault,
+} from './vaults.ts';
 
 const PORT = 5175;
 const HOST = '127.0.0.1';
@@ -37,8 +44,7 @@ const HOST = '127.0.0.1';
 const localOrigin = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
 const APP_HEADER = 'x-vault-app';
 
-const vaultDir = path.resolve(process.env.VAULT_DIR ?? 'vault');
-await fs.mkdir(vaultDir, { recursive: true });
+await initVaults();
 
 const app = new Hono();
 
@@ -108,21 +114,41 @@ async function jsonBody(c: { req: { json: () => Promise<unknown> } }): Promise<R
   return body as Record<string, unknown>;
 }
 
+// Every route below operates on the active vault, resolved per request so a
+// switch (PUT /api/vaults/active) takes effect without a restart.
+
 app.get('/api/vault', async (c) => {
-  const info: VaultInfo = { name: path.basename(vaultDir), tree: await listTree(vaultDir) };
+  const info: VaultInfo = { name: getActiveVault(), tree: await listTree(activeVaultDir()) };
   return c.json(info);
+});
+
+app.get('/api/vaults', async (c) => {
+  const info: VaultsInfo = { vaults: await listVaults(getVaultsRoot()), active: getActiveVault() };
+  return c.json(info);
+});
+
+app.post('/api/vaults', async (c) => {
+  const body = await jsonBody(c);
+  await createVault(getVaultsRoot(), requireString(body, 'name'));
+  return c.json({ ok: true }, 201);
+});
+
+app.put('/api/vaults/active', async (c) => {
+  const body = await jsonBody(c);
+  await setActiveVault(requireString(body, 'name'));
+  return c.json({ ok: true });
 });
 
 app.get('/api/note', async (c) => {
   const relPath = c.req.query('path') ?? '';
-  const note: NoteContent = await readNote(vaultDir, relPath);
+  const note: NoteContent = await readNote(activeVaultDir(), relPath);
   return c.json(note);
 });
 
 app.post('/api/note', async (c) => {
   const body = await jsonBody(c);
   const relPath = requireString(body, 'path');
-  await createNote(vaultDir, relPath, optionalString(body, 'content') ?? '');
+  await createNote(activeVaultDir(), relPath, optionalString(body, 'content') ?? '');
   return c.json({ ok: true }, 201);
 });
 
@@ -131,63 +157,63 @@ app.put('/api/note', async (c) => {
   const relPath = requireString(body, 'path');
   const content = requireString(body, 'content');
   const baseMtimeMs = optionalNumber(body, 'baseMtimeMs');
-  const result: SaveResult = await writeNote(vaultDir, relPath, content, baseMtimeMs);
+  const result: SaveResult = await writeNote(activeVaultDir(), relPath, content, baseMtimeMs);
   return c.json(result);
 });
 
 app.post('/api/folder', async (c) => {
   const body = await jsonBody(c);
-  await createFolder(vaultDir, requireString(body, 'path'));
+  await createFolder(activeVaultDir(), requireString(body, 'path'));
   return c.json({ ok: true }, 201);
 });
 
 app.delete('/api/folder', async (c) => {
-  await deleteFolder(vaultDir, c.req.query('path') ?? '');
+  await deleteFolder(activeVaultDir(), c.req.query('path') ?? '');
   return c.json({ ok: true });
 });
 
 app.post('/api/rename', async (c) => {
   const body = await jsonBody(c);
   const result = await renameNote(
-    vaultDir,
+    activeVaultDir(),
     requireString(body, 'path'),
     requireString(body, 'newPath'),
   );
   return c.json({ ok: true, ...result });
 });
 
-app.get('/api/config', async (c) => c.json(await readConfig(vaultDir)));
+app.get('/api/config', async (c) => c.json(await readConfig(activeVaultDir())));
 
 app.put('/api/config', async (c) => {
   const config = parseConfig(await jsonBody(c));
-  await writeConfig(vaultDir, config);
+  await writeConfig(activeVaultDir(), config);
   return c.json({ ok: true });
 });
 
-app.get('/api/tags', async (c) => c.json({ tags: await collectTags(vaultDir) }));
+app.get('/api/tags', async (c) => c.json({ tags: await collectTags(activeVaultDir()) }));
 
 app.get('/api/search', async (c) => {
   const query = c.req.query('q') ?? '';
-  return c.json({ results: await searchVault(vaultDir, query) });
+  return c.json({ results: await searchVault(activeVaultDir(), query) });
 });
 
-app.get('/api/graph', async (c) => c.json(await buildGraph(vaultDir)));
+app.get('/api/graph', async (c) => c.json(await buildGraph(activeVaultDir())));
 
 app.get('/api/backlinks', async (c) => {
   const relPath = c.req.query('path') ?? '';
-  return c.json({ backlinks: await findBacklinks(vaultDir, relPath) });
+  return c.json({ backlinks: await findBacklinks(activeVaultDir(), relPath) });
 });
 
 app.delete('/api/note', async (c) => {
   const relPath = c.req.query('path') ?? '';
-  await deleteNote(vaultDir, relPath);
+  await deleteNote(activeVaultDir(), relPath);
   return c.json({ ok: true });
 });
 
 app.post('/api/attachment', async (c) => {
   const body = await jsonBody(c);
   const result = await saveAttachment(
-    vaultDir,
+    activeVaultDir(),
     requireString(body, 'name'),
     requireString(body, 'dataBase64'),
   );
@@ -195,7 +221,7 @@ app.post('/api/attachment', async (c) => {
 });
 
 app.get('/api/attachment/:name', async (c) => {
-  const { data, contentType } = await readAttachment(vaultDir, c.req.param('name'));
+  const { data, contentType } = await readAttachment(activeVaultDir(), c.req.param('name'));
   return c.body(new Uint8Array(data), 200, {
     'content-type': contentType,
     'cache-control': 'no-cache',
@@ -203,5 +229,5 @@ app.get('/api/attachment/:name', async (c) => {
 });
 
 serve({ fetch: app.fetch, port: PORT, hostname: HOST }, () => {
-  console.log(`Vault server on http://${HOST}:${PORT} — vault at ${vaultDir}`);
+  console.log(`Vault server on http://${HOST}:${PORT} — vaults at ${getVaultsRoot()}`);
 });

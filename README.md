@@ -1,9 +1,14 @@
-# TTRPG Vault
+# Vellum
 
-A self-built, Obsidian-inspired note-taking app for tabletop RPG campaigns. Your notes
-are plain markdown files in a normal folder — the app is just a comfortable, fast way
-to read and edit them. No cloud, no accounts, no lock-in: the vault can be zipped,
-synced, or opened in any other editor at any time.
+A self-built, Obsidian-inspired note-taking app. Your notes are plain markdown files in
+a normal folder — the app is just a comfortable, fast way to read and edit them. No
+cloud, no accounts, no lock-in: the vault can be zipped, synced, or opened in any other
+editor at any time.
+
+Vellum's richest features grow from **tabletop RPG** campaigns — that's its main
+inspiration and flagship direction — but the core is a general vault of linked notes.
+Wikilinks, templates, tables, and the graph serve worldbuilding, research, study and
+exam prep, or any personal wiki just as well.
 
 The long-term goal (see [docs/PROJECT.md](docs/PROJECT.md)): make **RPG character
 sheets** feel natural to build and use, then grow into a full **Dungeon Master toolkit**
@@ -13,7 +18,11 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
 
 ### Notes and files
 - **Real files.** A small local server (bound to `127.0.0.1` only) reads and writes
-  the `vault/` folder next to the project. Created on first run, ignored by git.
+  your vault — a plain folder under `vaults/` next to the project. Created on first
+  run, ignored by git.
+- **Multiple vaults.** Keep separate campaigns (or a homebrew scratch vault) side by
+  side and switch between them from the header dropdown — each is its own folder with
+  its own notes, tags, and colors. "New vault…" creates one and switches to it.
 - **Create, rename, delete** from the sidebar — `folder/name` organizes into folders.
 - **Folders are first-class.** Create empty folders (they persist until you delete
   them), and **drag notes** between folders — or onto empty space to move them to
@@ -81,7 +90,7 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
 - **Full-text search** (Ctrl+Shift+F, or `?` in the switcher) finds every note
   containing all your search words, with the matching line shown per result.
 - **Folder colors.** Right-click a top-level folder to pick one of fifteen preset
-  colors; everything inside inherits the tint. Stored in `.ttrpg-vault.json` inside
+  colors; everything inside inherits the tint. Stored in `.vellum.json` inside
   the vault — notes are never touched.
 - **Built-in guide.** The book icon opens a guide tab covering the app and markdown
   syntax, rendered by the same pipeline it documents.

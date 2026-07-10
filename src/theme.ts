@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 export type Theme = 'dark' | 'light';
 
-const STORAGE_KEY = 'ttrpg-vault.theme';
+const STORAGE_KEY = 'vellum.theme';
 
 // First launch follows the OS preference; a manual toggle persists the choice.
 export function useTheme() {

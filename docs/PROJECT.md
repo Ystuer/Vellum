@@ -1,6 +1,6 @@
-# Project: Personal Knowledge Base / TTRPG Note App
+# Project: Vellum — a local-first knowledge vault
 
-A self-built, Obsidian-inspired note-taking app running as a local web app. Markdown files as the source of truth, with the first concrete goal of making **RPG character sheets** feel natural, followed by **Dungeon Master world-building tools**.
+**Vellum** is a self-built, Obsidian-inspired note-taking app running as a local web app, with markdown files as the source of truth. Its richest features grow from **tabletop RPG** campaign management — that's the flagship direction and the first concrete goal (making **RPG character sheets** feel natural, then **Dungeon Master world-building tools**) — but the core is a general linked-notes vault. The same wikilinks, templates, tables, and graph serve worldbuilding, research, study and exam prep, or any personal wiki equally well; TTRPG is the main inspiration, not the only use.
 
 ---
 
@@ -293,3 +293,28 @@ Local-first doesn't mean security-free: the app renders user-editable files as H
 8. Search + quick switcher
 9. Graph view
 10. DM features: secrets/player view, session notes, encounter tools
+11. **Distribution:** package as a standalone, auto-updating desktop app (future — see §11)
+
+---
+
+## 11. Distribution & Auto-Update (future consideration)
+
+Not scheduled yet — recorded so it's ready when the feature work settles. Today the app is a developer checkout run with `npm run dev` (needs Node, a terminal, two processes, a browser tab). To share it so other people can **download, install, and run it** — and so shipping new features is a background update, not a "everyone `git pull` again" — wrap it as a standalone desktop app.
+
+**Approach: Electron + electron-builder + electron-updater, publishing to GitHub Releases.** Electron is the natural fit because the backend is already Node — the Hono server, file layer, and all the path/origin security guards are reused as-is, running on localhost *inside* the app instead of in a terminal. No rewrite.
+
+What it delivers:
+- A real installer (`.exe` / `.dmg`); the user double-clicks — no Node, no terminal, no browser tab. Opens in its own window.
+- **Auto-update as a solved problem:** `electron-updater` checks the Releases feed on launch, downloads new versions in the background, installs on next restart. Publish a release → every installed copy updates itself. This is the "easily updateable" requirement.
+- Native file dialogs, so users could pick a real vault folder anywhere on disk (the open-any-folder model), not just a fixed root.
+
+Changes required (each small, none a rewrite):
+- The Node server serves the built `dist/` (it currently answers only `/api/*`; in dev, Vite serves the UI).
+- The vault moves from `vaults/` next to the project to the **OS user-data dir** (`app.getPath('userData')`, e.g. `%APPDATA%\Vellum`). App and data then live apart, so **an update replaces the app and never touches notes.**
+- A small Electron main process boots the server and opens the window; `HOST`/allowed-origin stay localhost, which is exactly what Electron wants.
+
+Honest caveats:
+- **Size** — Electron bundles Chromium (~100–200 MB download).
+- **Code signing** — unsigned apps trigger Windows SmartScreen and macOS Gatekeeper. Fine for a few friends ("run anyway"); wider distribution wants signing certs (~$100–400/yr Windows, $99/yr Apple), and **macOS auto-update requires signing**. A logistics cost, not a code problem.
+
+Lighter alternative: **Tauri** produces ~5–10 MB apps and also has an updater, but its backend is Rust — it can't host the Node server in-process, so the backend would ship as a compiled sidecar binary (Node SEA or `bun build --compile`). Slimmer, but a fiddlier packaging step. Electron wins on simplicity here because Node is already inside.

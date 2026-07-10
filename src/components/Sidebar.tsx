@@ -10,6 +10,7 @@ import {
   PlusIcon,
   SearchIcon,
 } from './icons';
+import { VaultSwitcher } from './VaultSwitcher';
 
 interface SidebarProps {
   vaultName: string;
@@ -20,6 +21,8 @@ interface SidebarProps {
   folderColors: Record<string, NodeColor>;
   tags: TagInfo[];
   onOpenNote: (path: string) => void;
+  onSwitchVault: (name: string) => void;
+  onNewVault: () => void;
   onOpenSwitcher: () => void;
   onNewNote: () => void;
   onNewNoteInFolder: (parent: string) => void;
@@ -173,6 +176,8 @@ export function Sidebar({
   folderColors,
   tags,
   onOpenNote,
+  onSwitchVault,
+  onNewVault,
   onOpenSwitcher,
   onNewNote,
   onNewNoteInFolder,
@@ -214,8 +219,7 @@ export function Sidebar({
   return (
     <aside className="sidebar">
       <div className="sidebar-head">
-        <div className="vault-badge">V</div>
-        <div className="vault-name">{vaultName}</div>
+        <VaultSwitcher activeName={vaultName} onSwitch={onSwitchVault} onNewVault={onNewVault} />
         <button className="icon-btn" title="Open graph" onClick={onOpenGraph}>
           <GraphIcon />
         </button>

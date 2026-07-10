@@ -10,6 +10,7 @@ import {
   FolderDeleteModal,
   FolderNameModal,
   NoteNameModal,
+  VaultNameModal,
 } from './components/NoteModals';
 import { QuickSwitcher } from './components/QuickSwitcher';
 import { Sidebar } from './components/Sidebar';
@@ -40,11 +41,12 @@ type Modal =
   | { kind: 'delete'; path: string }
   | { kind: 'new-folder'; parent: string }
   | { kind: 'delete-folder'; path: string }
+  | { kind: 'new-vault' }
   | null;
 
 // Player view survives reloads — a DM mid-session shouldn't leak secrets
 // because the browser refreshed.
-const PLAYER_VIEW_KEY = 'ttrpg-vault.playerView';
+const PLAYER_VIEW_KEY = 'vellum.playerView';
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
@@ -250,6 +252,29 @@ export default function App() {
     await vault.refresh();
   };
 
+  // Switching vaults changes every per-vault surface (tree, tabs, tags, graph,
+  // backlinks), so after the server flips the active vault we reload rather than
+  // try to reconcile all of it. Flush the open note first so no edits are lost.
+  const switchVault = async (name: string) => {
+    try {
+      await saveNow();
+      await api.setActiveVault(name);
+      window.location.reload();
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : 'Could not switch vault.');
+    }
+  };
+
+  // Errors here propagate to the dialog's inline message (create can 409).
+  // Flush to the current vault first — the reload would otherwise prompt about
+  // unsaved edits, and the flush must happen before the active vault flips.
+  const createAndSwitchVault = async (name: string) => {
+    await saveNow();
+    await api.createVault(name);
+    await api.setActiveVault(name);
+    window.location.reload();
+  };
+
   // Drag-and-drop move: refile a note into `destFolder` ('' = vault root),
   // keeping its name. Reuses rename, so wikilinks and the open tab follow.
   const moveNote = async (notePath: string, destFolder: string) => {
@@ -387,6 +412,8 @@ export default function App() {
           folderColors={folderColors}
           tags={tags}
           onOpenNote={openNoteTab}
+          onSwitchVault={(name) => void switchVault(name)}
+          onNewVault={() => setModal({ kind: 'new-vault' })}
           onOpenSwitcher={() => setSwitcherQuery('')}
           onNewNote={() => setModal({ kind: 'create' })}
           onNewNoteInFolder={(parent) => setModal({ kind: 'create', initialValue: `${parent}/` })}
@@ -522,6 +549,9 @@ export default function App() {
           onConfirm={() => deleteFolder(modal.path)}
           onClose={() => setModal(null)}
         />
+      )}
+      {modal?.kind === 'new-vault' && (
+        <VaultNameModal onSubmit={createAndSwitchVault} onClose={() => setModal(null)} />
       )}
       {toast !== null && (
         <div className="toast" onClick={() => setToast(null)}>

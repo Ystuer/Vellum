@@ -7,7 +7,10 @@ import * as path from 'node:path';
 import { NODE_COLORS, type NodeColor, type VaultConfig } from '../shared/types.ts';
 import { VaultError, writeFileAtomic } from './vault.ts';
 
-export const CONFIG_FILE = '.ttrpg-vault.json';
+export const CONFIG_FILE = '.vellum.json';
+// Pre-rename filename (when the app was "ttrpg-vault"). Read as a fallback so
+// existing vaults keep their colors; the next write migrates to CONFIG_FILE.
+const LEGACY_CONFIG_FILE = '.ttrpg-vault.json';
 
 const emptyConfig = (): VaultConfig => ({ folderColors: {} });
 
@@ -38,7 +41,11 @@ export async function readConfig(vaultDir: string): Promise<VaultConfig> {
   try {
     raw = await fs.readFile(path.join(vaultDir, CONFIG_FILE), 'utf8');
   } catch {
-    return emptyConfig(); // no config yet — defaults apply
+    try {
+      raw = await fs.readFile(path.join(vaultDir, LEGACY_CONFIG_FILE), 'utf8');
+    } catch {
+      return emptyConfig(); // no config yet — defaults apply
+    }
   }
   try {
     return parseConfig(JSON.parse(raw));

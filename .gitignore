@@ -12,8 +12,10 @@ dist
 dist-ssr
 *.local
 
-# The vault is personal data, never part of the repo
+# Vaults are personal data, never part of the repo. `vault/` is the pre-migration
+# single-vault location; `vaults/` is the managed root of all vaults.
 vault/
+vaults/
 
 # Editor directories and files
 .vscode/*

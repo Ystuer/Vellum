@@ -21,6 +21,12 @@ export interface VaultInfo {
   tree: VaultNode[];
 }
 
+// Every vault in the managed root, and which one is active.
+export interface VaultsInfo {
+  vaults: string[];
+  active: string;
+}
+
 export interface NoteContent {
   path: string;
   content: string;
@@ -82,7 +88,7 @@ export const NODE_COLORS = [
 ] as const;
 export type NodeColor = (typeof NODE_COLORS)[number];
 
-/** Per-vault settings, stored as .ttrpg-vault.json inside the vault folder. */
+/** Per-vault settings, stored as .vellum.json inside the vault folder. */
 export interface VaultConfig {
   // Keyed by top-level folder name; children inherit.
   folderColors: Record<string, NodeColor>;

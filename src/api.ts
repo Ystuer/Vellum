@@ -10,6 +10,7 @@ import type {
   TagInfo,
   VaultConfig,
   VaultInfo,
+  VaultsInfo,
 } from '../shared/types';
 
 export class ApiError extends Error {
@@ -49,6 +50,14 @@ const json = (body: unknown): RequestInit => ({
 });
 
 export const fetchVault = () => request<VaultInfo>('/api/vault');
+
+export const fetchVaults = () => request<VaultsInfo>('/api/vaults');
+
+export const createVault = (name: string) =>
+  request<{ ok: true }>('/api/vaults', json({ name }));
+
+export const setActiveVault = (name: string) =>
+  request<{ ok: true }>('/api/vaults/active', { ...json({ name }), method: 'PUT' });
 
 export const fetchNote = (path: string) =>
   request<NoteContent>(`/api/note?path=${encodeURIComponent(path)}`);

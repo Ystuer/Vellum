@@ -151,6 +151,105 @@ input {
   font-weight: 600;
   font-size: 13px;
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Vault switcher (sidebar header) */
+.vault-switcher {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.vault-switcher-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 6px 3px 4px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-1);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition);
+}
+
+.vault-switcher-trigger:hover {
+  background: var(--bg-hover);
+}
+
+.vault-chevron {
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+
+.vault-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 60;
+  min-width: 200px;
+  max-width: 260px;
+  padding: 4px;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.vault-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: none;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.vault-menu-item:hover {
+  background: var(--bg-hover);
+}
+
+.vault-menu-item.active {
+  color: var(--accent);
+}
+
+.vault-menu-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vault-menu-check {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.vault-menu-new {
+  color: var(--text-3);
+}
+
+.vault-menu-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
 }
 
 .switcher-trigger {

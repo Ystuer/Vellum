@@ -8,6 +8,14 @@ Everything in this vault is a plain markdown file on your disk — the app is ju
 comfortable way to read and edit them. The vault folder can be zipped, moved, synced,
 or opened in any other editor, and nothing breaks.
 
+## Vaults
+
+A **vault** is one folder of notes — usually one campaign. You can keep several side
+by side and switch between them with the **dropdown at the top of the sidebar**: it
+lists your vaults, and *New vault…* creates a fresh one and switches to it. Each vault
+has its own notes, tags, folder colors, and graph; switching reloads the app into the
+other vault. On disk they live as subfolders of a \`vaults/\` folder next to the app.
+
 ## Working with notes
 
 - **Create a note** with the **+** button, **Ctrl+N**, or the button in an empty vault.
@@ -275,6 +283,6 @@ with \`?\` (or press **Ctrl+Shift+F**) to search inside notes instead — every
 word must appear in the note, and each result shows the matching line.
 
 Right-click a top-level folder to give it a color; everything inside inherits
-the tint. The choice is stored in \`.ttrpg-vault.json\` inside the vault folder,
+the tint. The choice is stored in \`.vellum.json\` inside the vault folder,
 so it travels with your notes without ever touching them.
 `;

@@ -121,6 +121,14 @@ export function ExportIcon({ size = 14 }: IconProps) {
   );
 }
 
+export function ChevronDownIcon({ size = 13 }: IconProps) {
+  return (
+    <svg {...base(size)} strokeLinejoin="round">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function CheckIcon({ size = 12 }: IconProps) {
   return (
     <svg {...base(size)} strokeWidth={3} strokeLinejoin="round">
