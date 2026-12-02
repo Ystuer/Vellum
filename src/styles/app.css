@@ -53,6 +53,29 @@ input {
   min-height: 0;
 }
 
+/* Draggable splitter between columns. Straddles the seam (negative margins) so
+   the grab target lines up with the border without taking layout space. */
+.resize-gutter {
+  flex: 0 0 6px;
+  width: 6px;
+  margin: 0 -3px;
+  z-index: 5;
+  cursor: col-resize;
+  background: transparent;
+  transition: background var(--transition);
+}
+
+.resize-gutter:hover,
+.resize-gutter.dragging {
+  background: var(--accent-bg);
+}
+
+/* While dragging, keep the resize cursor everywhere and stop text selection. */
+body.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
 .editor {
   flex: 1;
   min-width: 0;
@@ -126,14 +149,24 @@ input {
 .sidebar-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 12px 8px;
+  padding: 10px 10px 4px;
 }
 
-.sidebar-head .icon-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
+.sidebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 8px;
+}
+
+.sidebar-actions-spacer {
+  flex: 1;
+}
+
+.sidebar-actions .icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
 }
 
 .vault-badge {

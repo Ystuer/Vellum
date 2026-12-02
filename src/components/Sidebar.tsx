@@ -14,6 +14,7 @@ import { VaultSwitcher } from './VaultSwitcher';
 
 interface SidebarProps {
   vaultName: string;
+  width: number;
   tree: VaultNode[];
   loading: boolean;
   loadError: string | null;
@@ -169,6 +170,7 @@ function TreeItems({
 
 export function Sidebar({
   vaultName,
+  width,
   tree,
   loading,
   loadError,
@@ -217,9 +219,12 @@ export function Sidebar({
   };
 
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" style={{ width }}>
       <div className="sidebar-head">
         <VaultSwitcher activeName={vaultName} onSwitch={onSwitchVault} onNewVault={onNewVault} />
+      </div>
+
+      <div className="sidebar-actions">
         <button className="icon-btn" title="Open graph" onClick={onOpenGraph}>
           <GraphIcon />
         </button>
@@ -229,6 +234,7 @@ export function Sidebar({
         <button className="icon-btn" title="Open guide" onClick={onOpenGuide}>
           <BookIcon />
         </button>
+        <span className="sidebar-actions-spacer" />
         <button className="icon-btn" title="New folder" onClick={() => onNewFolder('')}>
           <FolderPlusIcon />
         </button>

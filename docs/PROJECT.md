@@ -293,13 +293,13 @@ Local-first doesn't mean security-free: the app renders user-editable files as H
 8. Search + quick switcher
 9. Graph view
 10. DM features: secrets/player view, session notes, encounter tools
-11. **Distribution:** package as a standalone, auto-updating desktop app (future — see §11)
+11. **Distribution:** package as a standalone, auto-updating desktop app (see §11) ✅
 
 ---
 
-## 11. Distribution & Auto-Update (future consideration)
+## 11. Distribution & Auto-Update
 
-Not scheduled yet — recorded so it's ready when the feature work settles. Today the app is a developer checkout run with `npm run dev` (needs Node, a terminal, two processes, a browser tab). To share it so other people can **download, install, and run it** — and so shipping new features is a background update, not a "everyone `git pull` again" — wrap it as a standalone desktop app.
+**Shipped** as described below (Windows first; `electron/main.ts`, release workflow in `.github/workflows/`). Before it, the app was a developer checkout run with `npm run dev` (needs Node, a terminal, two processes, a browser tab). To share it so other people can **download, install, and run it** — and so shipping new features is a background update, not a "everyone `git pull` again" — wrap it as a standalone desktop app.
 
 **Approach: Electron + electron-builder + electron-updater, publishing to GitHub Releases.** Electron is the natural fit because the backend is already Node — the Hono server, file layer, and all the path/origin security guards are reused as-is, running on localhost *inside* the app instead of in a terminal. No rewrite.
 

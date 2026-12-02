@@ -96,8 +96,8 @@ export async function migrateLegacyVault(legacyDir: string, root: string): Promi
 
 // ---- Active-vault controller: module state, one active vault per server ----
 
-const vaultsRoot = path.resolve(process.env.VAULTS_DIR ?? 'vaults');
-const legacyVaultDir = path.resolve(process.env.VAULT_DIR ?? DEFAULT_VAULT);
+// Set once by initVaults(); the dev server and the desktop app use different roots.
+let vaultsRoot = '';
 let activeVault = DEFAULT_VAULT;
 
 export function getVaultsRoot(): string {
@@ -126,15 +126,20 @@ async function writeActive(name: string): Promise<void> {
 }
 
 /**
- * Prepare the root at startup: create it, migrate a legacy single vault, then
- * pick the active vault (last used if it still exists, else the default, else
- * the first). Guarantees at least one vault exists.
+ * Prepare the root at startup: create it, migrate a legacy single vault (when
+ * `legacyVaultDir` is given), then pick the active vault (last used if it still
+ * exists, else the default, else the first). Guarantees at least one vault exists.
  */
-export async function initVaults(): Promise<void> {
+export async function initVaults(root: string, legacyVaultDir?: string): Promise<void> {
+  vaultsRoot = path.resolve(root);
   await fs.mkdir(vaultsRoot, { recursive: true });
   // Only adopt the legacy folder when it lives outside the root (skip odd
   // configs where VAULT_DIR already points inside or at the root itself).
-  if (legacyVaultDir !== vaultsRoot && path.dirname(legacyVaultDir) !== vaultsRoot) {
+  if (
+    legacyVaultDir !== undefined &&
+    legacyVaultDir !== vaultsRoot &&
+    path.dirname(legacyVaultDir) !== vaultsRoot
+  ) {
     await migrateLegacyVault(legacyVaultDir, vaultsRoot);
   }
   let names = await listVaults(vaultsRoot);

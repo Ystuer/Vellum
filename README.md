@@ -18,8 +18,9 @@ sheets** feel natural to build and use, then grow into a full **Dungeon Master t
 
 ### Notes and files
 - **Real files.** A small local server (bound to `127.0.0.1` only) reads and writes
-  your vault — a plain folder under `vaults/` next to the project. Created on first
-  run, ignored by git.
+  your vault — a plain folder. The desktop app keeps vaults in
+  `%APPDATA%\Vellum\vaults`, so updates never touch them; a dev checkout uses
+  `vaults/` next to the project (ignored by git). Created on first run.
 - **Multiple vaults.** Keep separate campaigns (or a homebrew scratch vault) side by
   side and switch between them from the header dropdown — each is its own folder with
   its own notes, tags, and colors. "New vault…" creates one and switches to it.
@@ -131,11 +132,37 @@ npm test         # server + markdown-core tests
 
 Requires Node ≥ 23.6 (the server runs TypeScript natively).
 
+## Desktop app
+
+Vellum ships as a Windows desktop app (Electron): the same server runs inside the
+app on `127.0.0.1:5180` and the built UI opens in its own window.
+
+```sh
+npm run app      # build, then run the desktop app from the checkout
+npm run dist     # build the installer into release/ (not published)
+```
+
+**Releasing an update.** Bump `version` in `package.json`, commit, then tag and push:
+
+```sh
+git tag v0.2.0 && git push origin main v0.2.0
+```
+
+The Release workflow (`.github/workflows/release.yml`) tests, builds, and publishes
+the installer to GitHub Releases. Installed copies check for it on launch,
+download it in the background, and install it on the next restart. The update
+feed must be readable without a login, so the repository's releases need to be
+public.
+
+Builds aren't code-signed yet, so Windows SmartScreen warns on first install
+("More info → Run anyway").
+
 ## How it's put together
 
 | Part | Where | Notes |
 | --- | --- | --- |
 | File server | `server/` | Hono, localhost-only, explicit API allowlist, every path checked by `resolveVaultPath()`, origin + app-header CSRF guards |
+| Desktop shell | `electron/` | Starts the server in-process, opens the window, checks for updates |
 | Shared types | `shared/` | Domain types used by both sides |
 | UI | `src/` | React + Vite, CodeMirror 6 editor, react-markdown preview |
 | Markdown core | `src/markdown/` | Pure, tested: wikilink plugin, enhanced-table parse/serialize |

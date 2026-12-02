@@ -13,6 +13,7 @@ import {
   VaultNameModal,
 } from './components/NoteModals';
 import { QuickSwitcher } from './components/QuickSwitcher';
+import { ResizeGutter } from './components/ResizeGutter';
 import { Sidebar } from './components/Sidebar';
 import { StatusBar, type ViewKind } from './components/StatusBar';
 import { TabBar, type TabDesc } from './components/TabBar';
@@ -48,6 +49,24 @@ type Modal =
 // because the browser refreshed.
 const PLAYER_VIEW_KEY = 'vellum.playerView';
 
+// Resizable columns. Widths persist so the layout is remembered per browser.
+const SIDEBAR_WIDTH_KEY = 'vellum.sidebarWidth';
+const BACKLINKS_WIDTH_KEY = 'vellum.backlinksWidth';
+const SIDEBAR_MIN = 180;
+const SIDEBAR_MAX = 480;
+const BACKLINKS_MIN = 200;
+const BACKLINKS_MAX = 520;
+
+const readPanelWidth = (key: string, fallback: number, min: number, max: number): number => {
+  const raw = Number(localStorage.getItem(key));
+  if (!Number.isFinite(raw) || raw <= 0) return fallback;
+  return Math.min(max, Math.max(min, raw));
+};
+
+const persistPanelWidth = (key: string, width: number) => {
+  localStorage.setItem(key, String(Math.round(width)));
+};
+
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const vault = useVault();
@@ -60,6 +79,12 @@ export default function App() {
   const [activeId, setActiveId] = useState<string | null>('demo');
   const [playerView, setPlayerView] = useState(
     () => localStorage.getItem(PLAYER_VIEW_KEY) === '1',
+  );
+  const [sidebarWidth, setSidebarWidth] = useState(() =>
+    readPanelWidth(SIDEBAR_WIDTH_KEY, 248, SIDEBAR_MIN, SIDEBAR_MAX),
+  );
+  const [backlinksWidth, setBacklinksWidth] = useState(() =>
+    readPanelWidth(BACKLINKS_WIDTH_KEY, 264, BACKLINKS_MIN, BACKLINKS_MAX),
   );
 
   const togglePlayerView = useCallback(() => {
@@ -405,6 +430,7 @@ export default function App() {
       <div className="app-main">
         <Sidebar
           vaultName={vault.vault?.name ?? 'Vault'}
+          width={sidebarWidth}
           tree={vault.vault?.tree ?? []}
           loading={vault.vault === null && vault.vaultError === null}
           loadError={vault.vaultError}
@@ -428,6 +454,15 @@ export default function App() {
           onSetFolderColor={setFolderColor}
           onMoveNote={(notePath, destFolder) => void moveNote(notePath, destFolder)}
           onTagClick={(tag) => setSwitcherQuery(`#${tag}`)}
+        />
+        <ResizeGutter
+          width={sidebarWidth}
+          direction={1}
+          min={SIDEBAR_MIN}
+          max={SIDEBAR_MAX}
+          onResize={setSidebarWidth}
+          onCommit={(w) => persistPanelWidth(SIDEBAR_WIDTH_KEY, w)}
+          label="Resize sidebar"
         />
         <main className="editor">
           <TabBar
@@ -489,10 +524,20 @@ export default function App() {
             onOverwrite={vault.overwrite}
           />
         </main>
+        <ResizeGutter
+          width={backlinksWidth}
+          direction={-1}
+          min={BACKLINKS_MIN}
+          max={BACKLINKS_MAX}
+          onResize={setBacklinksWidth}
+          onCommit={(w) => persistPanelWidth(BACKLINKS_WIDTH_KEY, w)}
+          label="Resize backlinks panel"
+        />
         <BacklinksPanel
           mode={viewKind === 'demo' ? 'demo' : viewKind === 'note' ? 'note' : 'idle'}
           backlinks={backlinkItems}
           onOpen={openNoteTab}
+          width={backlinksWidth}
         />
       </div>
 

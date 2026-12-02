@@ -17,12 +17,15 @@ interface BacklinksPanelProps {
   mode: 'demo' | 'note' | 'idle';
   backlinks: BacklinkItem[];
   onOpen: (path: string) => void;
+  width: number;
 }
 
-export function BacklinksPanel({ mode, backlinks, onOpen }: BacklinksPanelProps) {
+export function BacklinksPanel({ mode, backlinks, onOpen, width }: BacklinksPanelProps) {
+  const style: CSSProperties = { width };
+
   if (mode === 'idle') {
     return (
-      <aside className="backlinks">
+      <aside className="backlinks" style={style}>
         <div className="pane-title">Linked mentions</div>
         <div className="empty-hint">Open a note to see its linked mentions.</div>
       </aside>
@@ -31,7 +34,7 @@ export function BacklinksPanel({ mode, backlinks, onOpen }: BacklinksPanelProps)
 
   if (mode === 'note') {
     return (
-      <aside className="backlinks">
+      <aside className="backlinks" style={style}>
         <div className="pane-title">
           Linked mentions{backlinks.length > 0 ? ` · ${backlinks.length}` : ''}
         </div>
@@ -58,7 +61,7 @@ export function BacklinksPanel({ mode, backlinks, onOpen }: BacklinksPanelProps)
   }
 
   return (
-    <aside className="backlinks">
+    <aside className="backlinks" style={style}>
       <div className="pane-title">Linked mentions · {demoBacklinks.length}</div>
       <div className="backlink-list">
         {demoBacklinks.map((link) => (

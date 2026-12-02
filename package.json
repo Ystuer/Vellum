@@ -1,8 +1,11 @@
 {
   "name": "vellum",
+  "productName": "Vellum",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "A local-first markdown vault for linked notes and tabletop RPG campaigns.",
   "type": "module",
+  "main": "dist-electron/electron/main.js",
   "engines": {
     "node": ">=23.6"
   },
@@ -13,35 +16,61 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "app": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --win --publish never"
   },
   "dependencies": {
+    "@hono/node-server": "^2.0.8",
+    "electron-updater": "^6.8.11",
+    "hono": "^4.12.28"
+  },
+  "devDependencies": {
     "@codemirror/commands": "^6.10.4",
     "@codemirror/lang-markdown": "^6.5.0",
     "@codemirror/language": "^6.12.4",
     "@codemirror/view": "^6.43.6",
     "@fontsource/jetbrains-mono": "^5.2.8",
-    "@hono/node-server": "^2.0.8",
     "@lezer/highlight": "^1.2.3",
-    "d3-force": "^3.0.0",
-    "fflate": "^0.8.3",
-    "hono": "^4.12.28",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1",
-    "yaml": "^2.9.0"
-  },
-  "devDependencies": {
     "@types/d3-force": "^3.0.10",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
     "concurrently": "^10.0.3",
+    "d3-force": "^3.0.0",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "fflate": "^0.8.3",
     "oxlint": "^1.71.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "typescript": "~6.0.2",
     "vite": "^8.1.1",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "yaml": "^2.9.0"
+  },
+  "build": {
+    "appId": "app.vellum.desktop",
+    "productName": "Vellum",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Ystuer",
+      "repo": "ttrpg-vault",
+      "releaseType": "release"
+    }
   }
 }
