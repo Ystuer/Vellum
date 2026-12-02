@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import { backlinks as demoBacklinks } from '../data';
-import type { NodeColor } from '../vaultTree';
+import { backlinks as demoBacklinks } from '../content/exampleSheetData';
+import type { NodeColor } from '../lib/vaultTree';
 
 const dotColor = (color: string): CSSProperties =>
   ({ '--dot-color': `var(--c-${color})` }) as CSSProperties;

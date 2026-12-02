@@ -1,5 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react';
-import * as api from '../../api';
+import * as api from '../../lib/api';
 
 interface PortraitSlotProps {
   /** Attachment file name from the `portrait` property; '' when unset. */

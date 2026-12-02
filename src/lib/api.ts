@@ -1,4 +1,4 @@
-// Typed client for the vault file server (server/index.ts).
+// Typed client for the vault file server (routes in server/app.ts).
 
 import type {
   ApiErrorBody,
@@ -11,7 +11,7 @@ import type {
   VaultConfig,
   VaultInfo,
   VaultsInfo,
-} from '../shared/types';
+} from '../../shared/types';
 
 export class ApiError extends Error {
   status: number;

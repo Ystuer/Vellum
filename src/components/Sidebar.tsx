@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { NODE_COLORS, type TagInfo, type VaultNode } from '../../shared/types';
-import { topLevelColor, type NodeColor } from '../vaultTree';
+import { topLevelColor, type NodeColor } from '../lib/vaultTree';
 import {
   BookIcon,
   ExportIcon,

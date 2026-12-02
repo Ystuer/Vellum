@@ -1,4 +1,4 @@
-import { spells, type TrackerKey } from '../../data';
+import { spells, type TrackerKey } from '../../content/exampleSheetData';
 import { Panel } from './Panel';
 import { SlotBox } from './toggles';
 

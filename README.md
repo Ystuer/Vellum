@@ -1,173 +1,226 @@
 # Vellum
 
-A self-built, Obsidian-inspired note-taking app. Your notes are plain markdown files in
-a normal folder — the app is just a comfortable, fast way to read and edit them. No
-cloud, no accounts, no lock-in: the vault can be zipped, synced, or opened in any other
-editor at any time.
+A local-first, Obsidian-inspired notes app. Your notes are plain markdown files in a
+normal folder; Vellum is a comfortable, fast way to read, edit, and link them. No cloud,
+no accounts, no lock-in: a vault can be zipped, synced, or opened in any other editor.
 
-Vellum's richest features grow from **tabletop RPG** campaigns — that's its main
-inspiration and flagship direction — but the core is a general vault of linked notes.
-Wikilinks, templates, tables, and the graph serve worldbuilding, research, study and
-exam prep, or any personal wiki just as well.
+Its richest features come from **tabletop RPG** campaigns (character sheets, session
+notes, secrets for the DM, encounter trackers), but the core is a general vault of
+linked notes that works just as well for worldbuilding, research, or a personal wiki.
 
-The long-term goal (see [docs/PROJECT.md](docs/PROJECT.md)): make **RPG character
-sheets** feel natural to build and use, then grow into a full **Dungeon Master toolkit**
-— world-building, session notes, and a linked campaign wiki.
+**Status:** early but complete enough for daily use. Version 0.1, Windows desktop app.
+
+## Contents
+
+- [Install](#install)
+- [Features](#features)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Markdown extensions](#markdown-extensions)
+- [Where your data lives](#where-your-data-lives)
+- [Development](#development)
+- [Project structure](#project-structure)
+- [Releasing a new version](#releasing-a-new-version)
+- [Roadmap](#roadmap)
+- [License](#license)
+
+## Install
+
+Download `Vellum Setup <version>.exe` from the
+[latest release](https://github.com/Ystuer/ttrpg-vault/releases/latest) and run it.
+
+- The builds aren't code-signed yet, so Windows SmartScreen warns on first install.
+  Choose **More info → Run anyway**.
+- Vellum updates itself: it checks for a new release on launch, downloads it in the
+  background, and installs it the next time you restart the app.
+- Only Windows builds are published so far.
 
 ## Features
 
-### Notes and files
-- **Real files.** A small local server (bound to `127.0.0.1` only) reads and writes
-  your vault — a plain folder. The desktop app keeps vaults in
-  `%APPDATA%\Vellum\vaults`, so updates never touch them; a dev checkout uses
-  `vaults/` next to the project (ignored by git). Created on first run.
-- **Multiple vaults.** Keep separate campaigns (or a homebrew scratch vault) side by
-  side and switch between them from the header dropdown — each is its own folder with
-  its own notes, tags, and colors. "New vault…" creates one and switches to it.
-- **Create, rename, delete** from the sidebar — `folder/name` organizes into folders.
-- **Folders are first-class.** Create empty folders (they persist until you delete
-  them), and **drag notes** between folders — or onto empty space to move them to
-  the top level. Moving a note updates every wikilink pointing at it, like a rename.
-- **Templates.** New notes can start from built-in templates — **Character sheet**,
-  **NPC**, **Session log**, **Location**, **Region**, **Race / ancestry**, **Shop**,
-  **Event / festival**, **Quest**, **Encounter** — with `{{name}}` and `{{date}}`
-  filled in. Notes in a `templates/` folder in the vault become templates of your own.
-- **Safe saves.** Autosave as you type (Ctrl+S to force), atomic writes, and
-  reload-or-overwrite protection when a file changed on disk behind the app's back.
+### Notes and vaults
+- **Plain files.** Every note is a `.md` file on disk. Saves are automatic and atomic,
+  and if a file changed on disk behind the app's back, Vellum asks before overwriting.
+- **Multiple vaults.** Keep separate campaigns or projects side by side and switch from
+  the dropdown in the sidebar header. Each vault is its own folder.
+- **Folders.** Create, rename, and delete notes and folders from the sidebar; drag
+  notes between folders. Moving or renaming a note updates every link pointing at it.
+- **Templates.** Start a note from a built-in template (Character sheet, NPC, Session
+  log, Location, Region, Race / ancestry, Shop, Event / festival, Quest, Encounter).
+  Notes you put in a `templates/` folder in the vault become templates too.
+- **Folder colors.** Right-click a top-level folder to pick a color; everything inside
+  inherits it.
 
-### Editing
-- **Split view.** Raw markdown (CodeMirror) on the left, rendered preview on the
-  right, in tabs. GitHub-flavored markdown throughout.
-- **Properties.** YAML frontmatter renders as an editable property card above the
-  preview — `hp: 38` becomes a field you edit in place, and the file keeps plain
-  YAML. A `portrait` property adds a portrait box: drop an image on it and the
-  attachment is stored and linked automatically.
-- **Interactive checkboxes.** Click a task-list checkbox in the preview and the
-  `[ ]` flips in the file — spell slots and quest logs as live trackers.
-- **Enhanced tables.** A pipe table inside a ` ```table ` fence becomes an editable
-  grid in the preview: edit cells, sort by column, add/remove rows and columns, and
-  type columns as text, number, date, or checkbox (`Qty:number`). The file keeps a
-  plain readable pipe table — nothing breaks in other editors.
-- **Images.** Drop an image on the editor: it's copied into the vault's
-  `attachments/` folder with a timestamp name and embedded with `![[...]]`,
-  rendering inline in the preview.
+### Writing
+- **Split view.** Markdown source on the left, rendered preview on the right, in tabs.
+- **Properties.** YAML frontmatter shows as an editable card above the preview
+  (`hp: 38` becomes a field). A `portrait` property adds an image drop zone.
+- **Live checkboxes.** Clicking a task-list checkbox in the preview updates the file,
+  so spell slots and quest logs work as trackers.
+- **Editable tables.** Sort, edit cells, add rows and columns, and give columns a type
+  (text, number, date, checkbox) directly in the preview.
+- **Images.** Drop an image onto the editor to copy it into the vault and embed it.
 
-### Connections
-- **Wikilinks.** `[[Note name]]` links notes together; click to jump, and a dashed
-  (broken) link creates the note on the spot. `[[target|shown text]]` for aliases.
-- **Backlinks.** The right panel lists every note linking to the open one, with
-  snippets. Renaming a note rewrites all wikilinks pointing at it across the vault;
-  deleting warns when links would break.
-- **Tags.** `#tags` written anywhere in a note fill the sidebar's tag pane; click a
-  tag (or type `#` in the quick switcher) to filter notes by tag.
-- **Graph view.** The whole vault as a force-directed graph — notes as dots
-  (folder-colored, sized by connections), wikilinks as lines. Drag to arrange,
-  scroll to zoom, hover to highlight a neighborhood, click to open the note.
+### Linking and finding
+- **Wikilinks.** `[[Note name]]` links notes; clicking a link to a missing note
+  creates it.
+- **Backlinks.** A side panel lists every note that links to the open one.
+- **Tags.** `#tags` anywhere in a note are collected in the sidebar for filtering.
+- **Quick switcher and full-text search.** Jump to any note by name, tag, or content.
+- **Graph view.** The whole vault as an interactive map of notes and links.
 
 ### Running a game
-- **Secrets.** A ` ```secret ` fenced block renders as a "DM only" callout; a
-  `secret: true` frontmatter flag marks a whole note as hidden.
-- **Player view.** One click (the eye icon) hides every secret block, hides
-  secret notes' content, and collapses to a clean reading pane — safe for a
-  screen players can see. In other editors secrets are plain fenced blocks:
-  staging, not encryption.
-- **Session notes.** Ctrl+D opens today's session note, created from the
-  session log template on first use.
-- **Encounters.** An Encounter template with a sortable initiative tracker,
-  monster wikilinks, treasure table, and a secret block for the twist.
+- **Secrets.** Mark a block or a whole note as DM-only.
+- **Player view.** One click (the eye icon) hides every secret, so the screen is safe
+  to show players. Secrets are hidden, not encrypted: in other editors they are plain
+  text.
+- **Session notes.** One shortcut opens today's session note, created from the
+  session log template the first time.
+- **Encounters.** A template with a sortable initiative tracker and a treasure table.
 
 ### Import and export
-- **Compile screen.** Pick notes, arrange the chosen ones in any order (drag or
-  arrows), and export the set — the order applies to that export only.
-- **PDF.** Exports through the browser's print-to-PDF, using the app's own
-  rendering. No extra dependency, output matches the preview.
-- **Markdown zip.** Exports the selected notes as individual `.md` files
-  numbered `1-`, `2-`, … to preserve order — re-importable into any vault.
-- **Import.** Brings external `.md` files or a previously exported zip back into
-  the vault, with collision-safe names (never overwrites).
+- **Export** a hand-picked, ordered set of notes as a PDF or as a zip of numbered
+  `.md` files.
+- **Import** `.md` files or an exported zip back into a vault; existing notes are
+  never overwritten.
 
-### Navigation and organization
-- **Quick switcher** (Ctrl+P) with keyboard navigation and tag search.
-- **Full-text search** (Ctrl+Shift+F, or `?` in the switcher) finds every note
-  containing all your search words, with the matching line shown per result.
-- **Folder colors.** Right-click a top-level folder to pick one of fifteen preset
-  colors; everything inside inherits the tint. Stored in `.vellum.json` inside
-  the vault — notes are never touched.
-- **Built-in guide.** The book icon opens a guide tab covering the app and markdown
-  syntax, rendered by the same pipeline it documents.
+A built-in **guide** (the book icon) covers the app and markdown syntax.
 
-### Design reference
-The Kaelith Vane character sheet (mock data) stays available as an example tab — the
-north star for what character sheets should become. One click adds an editable
-markdown version of the sheet to your vault, enhanced inventory table included.
+## Keyboard shortcuts
 
-## The character sheet, today
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+P` | Quick switcher: type a name, `#tag`, or `?words` for full-text search |
+| `Ctrl+Shift+F` | Full-text search |
+| `Ctrl+N` | New note |
+| `Ctrl+S` | Save now (saving is otherwise automatic) |
+| `Ctrl+D` | Open today's session note |
+| `Esc` | Close the quick switcher or the open dialog |
 
-Creating a character is: **Ctrl+N → Character sheet template → fill it in.** The
-note you get combines every mechanic in the app — stats as an editable property
-card with a portrait box, ability scores/attacks/inventory as sortable editable
-tables, spell slots as clickable checkbox trackers, and a backstory that wires the
-character into the world with wikilinks. It's all one plain markdown file.
+## Markdown extensions
 
-The polished mock sheet (the "example" tab) remains the design reference the
-markdown sheet keeps growing toward — computed modifiers, dice rolling, and a
-dedicated sheet layout are next. With that, every step of the
-[build order](docs/PROJECT.md#10-suggested-build-order) has shipped: search,
-graph view, and the DM tools included.
+Everything Vellum adds is still readable markdown, so notes stay usable in any editor.
 
-## Running it
+| Write this | You get |
+| --- | --- |
+| `[[Note]]`, `[[Note\|shown text]]`, `[[Note#Heading]]` | A link to another note |
+| `![[image.png]]` | An embedded image from the vault's `attachments/` folder |
+| `#tag` | A tag, listed in the sidebar |
+| YAML frontmatter (`--- … ---`) | Editable properties card |
+| `secret: true` in frontmatter | The whole note is DM-only |
+| ` ```secret ` fenced block | A DM-only callout, hidden in player view |
+| ` ```table ` fence around a pipe table | An editable, sortable table; `Name:number` types a column |
+| `- [ ] task` | A checkbox you can click in the preview |
+
+## Where your data lives
+
+| | Location |
+| --- | --- |
+| Desktop app | `%APPDATA%\Vellum\vaults\<vault name>\` |
+| Dev checkout | `vaults/<vault name>/` in the project folder (ignored by git) |
+
+Inside each vault:
+
+- your notes and folders, as `.md` files
+- `attachments/`: images you drop in
+- `templates/`: optional, your own note templates
+- `.vellum.json`: vault settings such as folder colors (notes themselves are never
+  modified for this)
+
+Updating or uninstalling the app does not touch the vaults folder.
+
+## Development
+
+Requires **Node 23.6 or newer** (the dev server runs TypeScript directly).
 
 ```sh
 npm install
-npm run dev      # file server (127.0.0.1:5175) + Vite dev server
+npm run dev      # API server on 127.0.0.1:5175 + Vite dev server; open the printed URL
 ```
 
-Open the printed local URL. Other scripts:
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Run the app in the browser with hot reload |
+| `npm run build` | Typecheck everything and build the UI (`dist/`) and desktop code (`dist-electron/`) |
+| `npm test` | Run the test suite (Vitest) |
+| `npm run lint` | Lint with oxlint |
+| `npm run app` | Build, then run the desktop app from the checkout |
+| `npm run dist` | Build the Windows installer into `release/` without publishing it |
 
-```sh
-npm run build    # typecheck + production build
-npm run lint     # oxlint
-npm test         # server + markdown-core tests
+### How it fits together
+
+The UI is a React app that talks to a small Node server (Hono) over a JSON API. The
+server is the only part that touches the file system. In development, the server and
+the Vite dev server run side by side; in the desktop app, Electron starts the same
+server inside the app on `127.0.0.1:5180` and opens the built UI in a window.
+
+The server is built to be safe even though it runs on your machine:
+
+- It listens on `127.0.0.1` only, so nothing else on the network can reach it.
+- The API is an explicit list of operations; there is no generic "read any path"
+  endpoint.
+- Every path from the client goes through `resolveVaultPath()` (`server/vault.ts`),
+  which rejects anything that would escape the vault.
+- Requests must come from a localhost origin and carry the app's own header, which
+  blocks other websites from calling the API.
+
+## Project structure
+
+```text
+electron/            Desktop shell: starts the server, opens the window, checks for updates
+server/              Local API server; the only code that reads or writes files
+  app.ts               API routes (createApp); also serves the built UI in the desktop app
+  index.ts             Entry point for `npm run dev`
+  vault.ts             File operations on notes and folders, plus the path guard
+  vaults.ts            Multiple vaults and which one is active
+  wikilinks.ts         Rewrites links when a note is renamed or moved
+  tags.ts, graph.ts    Tag index and link graph
+  attachments.ts       Image attachments
+  config.ts            Per-vault settings (.vellum.json)
+shared/types.ts      Types used by both the server and the UI
+src/                 The UI (React + Vite)
+  main.tsx, App.tsx    Entry point and the app shell: layout, tabs, shortcuts
+  components/          UI components
+    editor/              Note editor, preview, properties card, editable tables
+    sheet/               The example character sheet (design reference)
+  markdown/            Markdown extensions: wikilinks, tables, frontmatter, checkboxes
+  lib/                 Non-UI logic: API client, vault state, theme, import/export
+  content/             Built-in text: the guide, note templates, example character
+  styles/              tokens.css (all colors, both themes) and app.css
+docs/
+  PROJECT.md           Vision, requirements, design and security guidelines, build order
+  design/              Original HTML design mockups (reference only)
+public/              Static files copied into the build as-is
+.github/workflows/   Release workflow
 ```
 
-Requires Node ≥ 23.6 (the server runs TypeScript natively).
+Tests sit next to the code they cover (`*.test.ts`).
 
-## Desktop app
+## Releasing a new version
 
-Vellum ships as a Windows desktop app (Electron): the same server runs inside the
-app on `127.0.0.1:5180` and the built UI opens in its own window.
+1. Bump `version` in `package.json` and commit.
+2. Tag the commit and push both:
 
-```sh
-npm run app      # build, then run the desktop app from the checkout
-npm run dist     # build the installer into release/ (not published)
-```
+   ```sh
+   git tag v0.2.0
+   git push origin main v0.2.0
+   ```
 
-**Releasing an update.** Bump `version` in `package.json`, commit, then tag and push:
+The [Release workflow](.github/workflows/release.yml) then runs lint and tests, builds
+the installer, and publishes it as a GitHub release. It stops if the tag doesn't match
+the `package.json` version. Installed copies pick up the new release on their next
+launch.
 
-```sh
-git tag v0.2.0 && git push origin main v0.2.0
-```
+## Roadmap
 
-The Release workflow (`.github/workflows/release.yml`) tests, builds, and publishes
-the installer to GitHub Releases. Installed copies check for it on launch,
-download it in the background, and install it on the next restart. The update
-feed must be readable without a login, so the repository's releases need to be
-public.
+The long-term goal, described in [docs/PROJECT.md](docs/PROJECT.md), is for RPG
+character sheets to feel natural to build and use, growing into a full Dungeon Master
+toolkit. Every step of the original
+[build order](docs/PROJECT.md#10-suggested-build-order) has shipped.
 
-Builds aren't code-signed yet, so Windows SmartScreen warns on first install
-("More info → Run anyway").
+Next up for character sheets: computed ability modifiers, dice rolling, and a
+dedicated sheet layout. The app's "example" tab shows the polished sheet
+(Kaelith Vane) that the markdown sheet is growing toward.
 
-## How it's put together
+## License
 
-| Part | Where | Notes |
-| --- | --- | --- |
-| File server | `server/` | Hono, localhost-only, explicit API allowlist, every path checked by `resolveVaultPath()`, origin + app-header CSRF guards |
-| Desktop shell | `electron/` | Starts the server in-process, opens the window, checks for updates |
-| Shared types | `shared/` | Domain types used by both sides |
-| UI | `src/` | React + Vite, CodeMirror 6 editor, react-markdown preview |
-| Markdown core | `src/markdown/` | Pure, tested: wikilink plugin, enhanced-table parse/serialize |
-| Design tokens | `src/styles/tokens.css` | All colors live here; components never use raw values |
-| Vision & rules | `docs/PROJECT.md` | Requirements, security guidelines, build order |
-
-Dark theme is the default, with a paired light theme (toggle in the tab bar; follows
-your OS preference on first launch).
+[MIT](LICENSE): free to use, modify, and share, as long as the copyright notice is
+kept.

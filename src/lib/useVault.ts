@@ -2,7 +2,7 @@
 // (debounced autosave, manual save, conflict and error states).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { VaultInfo } from '../shared/types';
+import type { VaultInfo } from '../../shared/types';
 import * as api from './api';
 import { ApiError } from './api';
 

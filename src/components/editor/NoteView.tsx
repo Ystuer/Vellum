@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
-import * as api from '../../api';
+import * as api from '../../lib/api';
 import {
   parseProperties,
   replaceFrontmatter,
   splitFrontmatter,
   type Properties,
 } from '../../markdown/frontmatter';
-import type { OpenNote } from '../../useVault';
+import type { OpenNote } from '../../lib/useVault';
 import { MarkdownEditor } from './MarkdownEditor';
 import { MarkdownPreview, type WikilinkHandlers } from './MarkdownPreview';
 import { PortraitSlot } from './PortraitSlot';

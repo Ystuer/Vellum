@@ -15,8 +15,8 @@ import {
   type SimulationNodeDatum,
 } from 'd3-force';
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import * as api from '../api';
-import type { FlatNote } from '../vaultTree';
+import * as api from '../lib/api';
+import type { FlatNote } from '../lib/vaultTree';
 
 interface GraphViewProps {
   notes: FlatNote[];

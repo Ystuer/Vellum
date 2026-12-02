@@ -1,4 +1,4 @@
-import type { OpenNote } from '../useVault';
+import type { OpenNote } from '../lib/useVault';
 
 export type ViewKind = 'note' | 'demo' | 'guide' | 'graph' | 'export' | 'none';
 

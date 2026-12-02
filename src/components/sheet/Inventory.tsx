@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { coinPurse, inventory, type InventoryRow } from '../../data';
+import { coinPurse, inventory, type InventoryRow } from '../../content/exampleSheetData';
 
 type SortKey = keyof InventoryRow;
 

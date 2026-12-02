@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import * as api from '../api';
-import { toFolderPath, toNotePath } from '../vaultTree';
+import * as api from '../lib/api';
+import { toFolderPath, toNotePath } from '../lib/vaultTree';
 
 interface NoteNameModalProps {
   title: string;

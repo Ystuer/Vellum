@@ -4,6 +4,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "A local-first markdown vault for linked notes and tabletop RPG campaigns.",
+  "license": "MIT",
   "type": "module",
   "main": "dist-electron/electron/main.js",
   "engines": {

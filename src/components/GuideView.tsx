@@ -1,4 +1,4 @@
-import { guideMarkdown } from '../guide';
+import { guideMarkdown } from '../content/guide';
 import { MarkdownPreview, type WikilinkHandlers } from './editor/MarkdownPreview';
 
 /** The built-in guide tab: the guide markdown rendered read-only. */

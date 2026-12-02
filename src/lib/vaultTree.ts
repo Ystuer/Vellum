@@ -1,8 +1,8 @@
 // Pure helpers for presenting the vault tree: color assignment and flattening.
 
-import { NODE_COLORS, type NodeColor, type VaultNode } from '../shared/types';
+import { NODE_COLORS, type NodeColor, type VaultNode } from '../../shared/types';
 
-export type { NodeColor } from '../shared/types';
+export type { NodeColor } from '../../shared/types';
 
 export const topLevelColor = (index: number): NodeColor =>
   NODE_COLORS[index % NODE_COLORS.length];

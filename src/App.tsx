@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Backlink, TagInfo, VaultConfig } from '../shared/types';
-import * as api from './api';
+import * as api from './lib/api';
 import { BacklinksPanel, type BacklinkItem } from './components/BacklinksPanel';
 import { ExportView } from './components/ExportView';
 import { GraphView } from './components/GraphView';
@@ -19,11 +19,11 @@ import { StatusBar, type ViewKind } from './components/StatusBar';
 import { TabBar, type TabDesc } from './components/TabBar';
 import { NoteView } from './components/editor/NoteView';
 import { CharacterSheet } from './components/sheet/CharacterSheet';
-import { exampleNoteContent, exampleNotePath } from './exampleNote';
-import { applyTemplate, builtinTemplates } from './templates';
-import { useTheme } from './theme';
-import { useVault } from './useVault';
-import { flattenNotes, resolveFolderColors, toNotePath, type NodeColor } from './vaultTree';
+import { exampleNoteContent, exampleNotePath } from './content/exampleSheetNote';
+import { applyTemplate, builtinTemplates } from './content/templates';
+import { useTheme } from './lib/theme';
+import { useVault } from './lib/useVault';
+import { flattenNotes, resolveFolderColors, toNotePath, type NodeColor } from './lib/vaultTree';
 
 // Tabs are lightweight references; only the active note is held in memory
 // (useVault flushes and reloads when the active tab changes).

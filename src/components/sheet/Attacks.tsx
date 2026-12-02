@@ -1,5 +1,5 @@
-import { attacks, formatMod, type Attack } from '../../data';
-import { roll } from '../../dice';
+import { attacks, formatMod, type Attack } from '../../content/exampleSheetData';
+import { roll } from '../../lib/dice';
 import { Panel } from './Panel';
 
 interface AttacksProps {

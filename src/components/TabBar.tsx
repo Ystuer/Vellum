@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import type { Theme } from '../theme';
-import type { NodeColor } from '../vaultTree';
+import type { Theme } from '../lib/theme';
+import type { NodeColor } from '../lib/vaultTree';
 import { CloseIcon, EyeIcon, EyeOffIcon, MoonIcon, SunIcon } from './icons';
 
 export interface TabDesc {

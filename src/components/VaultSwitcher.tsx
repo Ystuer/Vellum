@@ -4,7 +4,7 @@
 // per-vault.
 
 import { useEffect, useRef, useState } from 'react';
-import * as api from '../api';
+import * as api from '../lib/api';
 import { CheckIcon, ChevronDownIcon, PlusIcon } from './icons';
 
 interface VaultSwitcherProps {
