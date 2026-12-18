@@ -2,7 +2,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createNote, searchVault } from './vault.ts';
+import { searchVault } from './search.ts';
+import { createNote } from './vault.ts';
 
 let vaultDir: string;
 

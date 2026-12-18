@@ -4,9 +4,8 @@
 import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import type { Backlink, SearchResult, TagInfo, VaultNode } from '../shared/types.ts';
-import { extractTags } from './tags.ts';
-import { findFirstLinkTo, rewriteWikilinks } from './wikilinks.ts';
+import type { VaultNode } from '../shared/types.ts';
+import { rewriteWikilinks } from './wikilinks.ts';
 
 export class VaultError extends Error {
   status: number;
@@ -70,7 +69,7 @@ export function resolveVaultPath(vaultDir: string, relPath: string): string {
   return resolved;
 }
 
-function resolveNotePath(vaultDir: string, relPath: string): string {
+export function resolveNotePath(vaultDir: string, relPath: string): string {
   if (!relPath.endsWith('.md')) {
     throw new VaultError(400, `Invalid note path "${relPath}": notes must end in .md.`);
   }
@@ -257,95 +256,6 @@ export async function walkMarkdownFiles(dir: string): Promise<string[]> {
     else if (entry.isFile() && entry.name.endsWith('.md')) files.push(entryPath);
   }
   return files;
-}
-
-/** Every note containing a wikilink to `relPath`, with a one-line snippet. */
-export async function findBacklinks(vaultDir: string, relPath: string): Promise<Backlink[]> {
-  resolveNotePath(vaultDir, relPath); // validate before scanning
-  const backlinks: Backlink[] = [];
-  for (const file of await walkMarkdownFiles(vaultDir)) {
-    const linkRelPath = path.relative(vaultDir, file).split(path.sep).join('/');
-    if (linkRelPath === relPath) continue;
-    const content = await fs.readFile(file, 'utf8');
-    const index = findFirstLinkTo(content, relPath);
-    if (index === null) continue;
-    backlinks.push({
-      path: linkRelPath,
-      name: linkRelPath.replace(/\.md$/, '').split('/').pop() ?? linkRelPath,
-      snippet: snippetAround(content, index),
-    });
-  }
-  return backlinks;
-}
-
-// The line containing the link, trimmed to a readable length around it.
-function snippetAround(content: string, index: number): string {
-  const lineStart = content.lastIndexOf('\n', index) + 1;
-  const lineEndRaw = content.indexOf('\n', index);
-  const lineEnd = lineEndRaw === -1 ? content.length : lineEndRaw;
-  const line = content.slice(lineStart, lineEnd).trim();
-  if (line.length <= 140) return line;
-  const offset = index - lineStart;
-  const from = Math.max(0, offset - 60);
-  const to = Math.min(line.length, offset + 80);
-  return `${from > 0 ? '…' : ''}${line.slice(from, to).trim()}${to < line.length ? '…' : ''}`;
-}
-
-// Enough for a switcher list; full-text search is not a paginated browser.
-const SEARCH_RESULT_LIMIT = 50;
-
-/**
- * Full-text search: every whitespace-separated term must appear
- * (case-insensitively) in the note's name or content. Notes whose name
- * matches rank first.
- */
-export async function searchVault(vaultDir: string, query: string): Promise<SearchResult[]> {
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return [];
-
-  const nameHits: SearchResult[] = [];
-  const contentHits: SearchResult[] = [];
-  for (const file of await walkMarkdownFiles(vaultDir)) {
-    const relPath = path.relative(vaultDir, file).split(path.sep).join('/');
-    const name = relPath.replace(/\.md$/, '').split('/').pop() ?? relPath;
-    const nameLower = name.toLowerCase();
-    const content = await fs.readFile(file, 'utf8');
-    const contentLower = content.toLowerCase();
-
-    if (!terms.every((term) => nameLower.includes(term) || contentLower.includes(term))) continue;
-
-    let snippetIndex = -1;
-    for (const term of terms) {
-      const index = contentLower.indexOf(term);
-      if (index !== -1 && (snippetIndex === -1 || index < snippetIndex)) snippetIndex = index;
-    }
-    const result: SearchResult = {
-      path: relPath,
-      name,
-      snippet: snippetIndex === -1 ? '' : snippetAround(content, snippetIndex),
-    };
-    if (terms.every((term) => nameLower.includes(term))) nameHits.push(result);
-    else contentHits.push(result);
-
-    if (nameHits.length + contentHits.length >= SEARCH_RESULT_LIMIT) break;
-  }
-  return [...nameHits, ...contentHits];
-}
-
-/** All #tags in the vault with the notes that carry them, most-used first. */
-export async function collectTags(vaultDir: string): Promise<TagInfo[]> {
-  const byTag = new Map<string, string[]>();
-  for (const file of await walkMarkdownFiles(vaultDir)) {
-    const relPath = path.relative(vaultDir, file).split(path.sep).join('/');
-    for (const tag of extractTags(await fs.readFile(file, 'utf8'))) {
-      const notes = byTag.get(tag) ?? [];
-      notes.push(relPath);
-      byTag.set(tag, notes);
-    }
-  }
-  return [...byTag.entries()]
-    .map(([name, notes]) => ({ name, count: notes.length, notes }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
 export async function deleteNote(vaultDir: string, relPath: string): Promise<void> {

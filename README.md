@@ -170,9 +170,12 @@ server/              Local API server; the only code that reads or writes files
   app.ts               API routes (createApp); also serves the built UI in the desktop app
   index.ts             Entry point for `npm run dev`
   vault.ts             File operations on notes and folders, plus the path guard
-  vaults.ts            Multiple vaults and which one is active
-  wikilinks.ts         Rewrites links when a note is renamed or moved
+  vaultRegistry.ts     Multiple vaults and which one is active
+  wikilinks.ts         Finds links in a note; rewrites them when a note is renamed or moved
+  backlinks.ts         Notes that link to a given note
+  search.ts            Full-text search
   tags.ts, graph.ts    Tag index and link graph
+  snippet.ts           The one-line excerpt shown in search results and backlinks
   attachments.ts       Image attachments
   config.ts            Per-vault settings (.vellum.json)
 shared/types.ts      Types used by both the server and the UI

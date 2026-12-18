@@ -9,7 +9,7 @@ import {
   migrateLegacyVault,
   resolveVaultDir,
   validateVaultName,
-} from './vaults.ts';
+} from './vaultRegistry.ts';
 
 let root: string;
 

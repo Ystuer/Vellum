@@ -4,7 +4,7 @@
 import * as path from 'node:path';
 import { serve } from '@hono/node-server';
 import { createApp } from './app.ts';
-import { getVaultsRoot, initVaults } from './vaults.ts';
+import { getVaultsRoot, initVaults } from './vaultRegistry.ts';
 
 const PORT = 5175;
 const HOST = '127.0.0.1';

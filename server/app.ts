@@ -7,18 +7,18 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { NoteContent, SaveResult, VaultInfo, VaultsInfo } from '../shared/types.ts';
 import { readAttachment, saveAttachment } from './attachments.ts';
 import { parseConfig, readConfig, writeConfig } from './config.ts';
+import { findBacklinks } from './backlinks.ts';
 import { buildGraph } from './graph.ts';
+import { searchVault } from './search.ts';
+import { collectTags } from './tags.ts';
 import {
-  collectTags,
   createFolder,
   createNote,
   deleteFolder,
   deleteNote,
-  findBacklinks,
   listTree,
   readNote,
   renameNote,
-  searchVault,
   VaultError,
   writeNote,
 } from './vault.ts';
@@ -29,7 +29,7 @@ import {
   getVaultsRoot,
   listVaults,
   setActiveVault,
-} from './vaults.ts';
+} from './vaultRegistry.ts';
 
 // Two layers against cross-site requests from malicious webpages:
 // 1. Origin allowlist — browsers attach Origin to cross-origin requests; only

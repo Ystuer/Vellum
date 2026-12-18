@@ -7,7 +7,7 @@ import { serve } from '@hono/node-server';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import updater from 'electron-updater';
 import { createApp } from '../server/app.ts';
-import { initVaults } from '../server/vaults.ts';
+import { initVaults } from '../server/vaultRegistry.ts';
 
 // Fixed, not random: the UI keeps preferences (theme, panel widths, player
 // view) in localStorage, which is scoped to the origin — port included.
