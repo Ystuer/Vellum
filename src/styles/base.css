@@ -1,0 +1,34 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font: 14px/1.6 var(--font-ui);
+  background: var(--bg-base);
+  color: var(--text-1);
+}
+
+::selection {
+  background: var(--accent-bg);
+}
+
+button {
+  font: inherit;
+}
+
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

@@ -1,0 +1,249 @@
+.sidebar {
+  width: 248px;
+  flex: none;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transition: background var(--transition);
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  padding: 10px 10px 4px;
+}
+
+.sidebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 8px;
+}
+
+.sidebar-actions-spacer {
+  flex: 1;
+}
+
+.sidebar-actions .icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.switcher-trigger {
+  margin: 4px 12px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-3);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--transition);
+}
+
+.switcher-trigger:hover {
+  border-color: var(--text-3);
+}
+
+.switcher-trigger span:first-of-type {
+  flex: 1;
+}
+
+.tree {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+}
+
+.tree.drag-root {
+  outline: 1px dashed var(--accent);
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+
+.tree-folder {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  margin-top: 6px;
+  border-radius: 5px;
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  cursor: default;
+  border-left: 2px solid var(--node-color);
+  background: color-mix(in srgb, var(--node-color) var(--tint-amount), transparent);
+}
+
+/* Drag-and-drop move target */
+.tree-folder.drag-over {
+  background: var(--accent-bg);
+  outline: 1px solid var(--accent);
+  color: var(--text-1);
+}
+
+.tree-file {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 4px 22px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--text-2);
+  border-left: 2px solid
+    color-mix(in srgb, var(--node-color) var(--tint-amount), transparent);
+  transition: background var(--transition);
+}
+
+.tree-file:hover {
+  background: var(--bg-hover);
+}
+
+.tree-file.active {
+  background: var(--accent-bg);
+  color: var(--text-1);
+}
+
+.tree-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.tree-file {
+  width: 100%;
+  background: none;
+  border-top: none;
+  border-right: none;
+  border-bottom: none; /* border-left stays: the folder color stripe */
+  font: inherit;
+  text-align: left;
+}
+
+.tree-empty {
+  padding: 22px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.tree-empty p {
+  margin: 0;
+}
+
+.tag-pane {
+  border-top: 1px solid var(--border);
+  padding: 10px 12px 12px;
+}
+
+.tag-pane .pane-title {
+  margin-bottom: 8px;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.tag-chip:hover {
+  border-color: var(--text-3);
+}
+
+.tag-count {
+  color: var(--text-3);
+  font: 500 10px var(--font-mono);
+}
+
+.tag-pane .empty-hint {
+  font-size: 11.5px;
+}
+
+button.tag-chip {
+  font: inherit;
+  font-size: 11.5px;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.context-menu {
+  position: fixed;
+  min-width: 150px;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.context-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: none;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.context-item:hover {
+  background: var(--bg-hover);
+}
+
+.context-item.danger {
+  color: var(--c-rose);
+}
+
+.context-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+.context-label {
+  padding: 4px 10px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}

@@ -1,0 +1,40 @@
+.statusbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel);
+  font: 11px var(--font-mono);
+  color: var(--text-3);
+  transition: background var(--transition);
+}
+
+.statusbar-spacer {
+  flex: 1;
+}
+
+.statusbar .saved {
+  color: var(--c-green);
+}
+
+.statusbar-action {
+  border: 1px solid var(--border);
+  background: var(--bg-base);
+  color: var(--text-2);
+  border-radius: 4px;
+  padding: 0 8px;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.statusbar-action:hover {
+  border-color: var(--text-3);
+  color: var(--text-1);
+}
+
+.save-error {
+  color: var(--c-rose);
+}

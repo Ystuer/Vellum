@@ -1,0 +1,86 @@
+.switcher {
+  width: 560px;
+  align-self: flex-start;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.switcher-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-3);
+}
+
+.switcher-input {
+  flex: 1;
+  border: none;
+  background: none;
+  outline: none;
+  color: var(--text-1);
+  font-size: 14px;
+}
+
+.switcher-esc {
+  font: 10.5px var(--font-mono);
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.switcher-results {
+  padding: 6px;
+}
+
+.switcher-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text-2);
+}
+
+.switcher-row:hover {
+  background: var(--bg-hover);
+}
+
+.switcher-row.active {
+  background: var(--accent-bg);
+  color: var(--text-1);
+}
+
+.switcher-row .name {
+  flex: 1;
+}
+
+.switcher-row .folder {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* Full-text matches show the hit line under the note name. */
+.switcher-snippet {
+  flex-basis: 100%;
+  padding-left: 16px;
+  font-size: 11.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.switcher-empty {
+  padding: 14px 12px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}

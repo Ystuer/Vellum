@@ -177,14 +177,23 @@ server/              Local API server; the only code that reads or writes files
   config.ts            Per-vault settings (.vellum.json)
 shared/types.ts      Types used by both the server and the UI
 src/                 The UI (React + Vite)
-  main.tsx, App.tsx    Entry point and the app shell: layout, tabs, shortcuts
-  components/          UI components
-    editor/              Note editor, preview, properties card, editable tables
-    sheet/               The example character sheet (design reference)
+  main.tsx             Entry point
+  app/                 The app shell: App.tsx (layout, tabs, shortcuts), sidebar, tab bar,
+                       status bar
+  features/            One folder per feature, holding its components, logic and CSS
+    notes/               Note editor, preview, properties card, editable tables, backlinks
+    search/              Quick switcher and full-text search
+    graph/               Graph view
+    export/              Import & export screen
+    vaults/              Vault switcher
+    guide/               Built-in guide
+    templates/           Built-in note templates
+    character-sheet/     The example character sheet (design reference) and its data
+  ui/                  Shared building blocks used across features (icons)
   markdown/            Markdown extensions: wikilinks, tables, frontmatter, checkboxes
-  lib/                 Non-UI logic: API client, vault state, theme, import/export
-  content/             Built-in text: the guide, note templates, example character
-  styles/              tokens.css (all colors, both themes) and app.css
+  lib/                 Shared non-UI logic: API client, vault state, theme, note paths
+  styles/              tokens.css (all colors, both themes), base element styles, and
+                       shared.css (buttons, modals, and other classes used app-wide)
 docs/
   PROJECT.md           Vision, requirements, design and security guidelines, build order
   design/              Original HTML design mockups (reference only)
@@ -192,7 +201,9 @@ public/              Static files copied into the build as-is
 .github/workflows/   Release workflow
 ```
 
-Tests sit next to the code they cover (`*.test.ts`).
+Tests sit next to the code they cover (`*.test.ts`), and each component's styles sit
+next to it (`Sidebar.tsx` → `Sidebar.css`). All CSS is imported from `src/main.tsx` in a
+fixed order, so add a new stylesheet there too.
 
 ## Releasing a new version
 
