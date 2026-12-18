@@ -19,7 +19,7 @@ import { StatusBar, type ViewKind } from './StatusBar';
 import { TabBar, type TabDesc } from './TabBar';
 import { NoteView } from '../features/notes/NoteView';
 import { CharacterSheet } from '../features/character-sheet/CharacterSheet';
-import { exampleNoteContent, exampleNotePath } from '../features/character-sheet/exampleSheetNote';
+import { exampleNoteContent, exampleNotePath } from '../features/guide/exampleNote';
 import { applyTemplate, builtinTemplates } from '../features/templates/templates';
 import { useTheme } from '../lib/theme';
 import { useVault } from '../lib/useVault';
