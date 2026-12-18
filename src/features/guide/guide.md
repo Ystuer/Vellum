@@ -42,8 +42,9 @@ If a note changed on disk while it was open (say you edited it in another progra
 ### The workspace
 
 - Notes open in **tabs**. The left pane is the editor, the right pane the preview.
-- Drag the edge of the sidebar or the backlinks panel to resize it, or fold the backlinks panel away with the arrow in its header.
+- Drag the edge of the sidebar or the right-hand panel to resize it, or fold the right-hand panel away with the arrow in its header. The panel shows linked mentions, plus the AI assistant if you turn it on.
 - The **sun/moon icon** in the tab bar switches between dark and light theme.
+- The **gear icon** in the sidebar opens the settings.
 - The **example** tab holds a study note on photosynthesis that uses every syntax in this guide, so you can see how each one is written. Edit it freely there to try things out; the changes aren't saved. Its *Add editable example note* button adds it to your vault as a normal note.
 
 ## Writing
@@ -336,6 +337,52 @@ The **import & export icon** in the sidebar opens a screen for moving notes in a
 
 The PDF doesn't include property cards. Export as a zip when you need the complete files.
 
+## AI assistant (optional)
+
+Vellum can ask Claude, an AI made by Anthropic, to help with the note you're working on. It is **off by default**: until you turn it on, nothing is sent anywhere, and even then something is only sent when you ask.
+
+### Turning it on
+
+1. Open the settings with the **gear icon** in the sidebar and switch on *Turn on the AI assistant*.
+2. Paste an **Anthropic API key**. Create one at [console.anthropic.com](https://console.anthropic.com/settings/keys), under *API keys*. The key is stored encrypted with your Windows account, outside your vaults, and the app never shows it again.
+3. Click **Check connection** to make sure the key works.
+
+A Claude.ai subscription (Pro or Max) doesn't cover this: the API is a separate, pay-per-use account. When running Vellum from source, set `ANTHROPIC_API_KEY` or run `ant auth login` instead of pasting a key.
+
+### Using it
+
+The right-hand panel gets an **Assistant** tab next to *Linked mentions*. Open a note, then:
+
+- **Summarize this note** writes a short summary.
+- **Rewrite selection more clearly**: select some text in the editor first.
+- **Ask** anything in the text box, such as *make a quiz from this* or *what's missing here?* If text is selected, the question is about that text. **Enter** sends; **Shift+Enter** adds a line.
+
+The answer appears as it's written; **Stop** cancels it. When it's done:
+
+- **Insert** puts it in the note. A rewrite replaces the text you selected (if you changed that text in the meantime, the answer goes in at the cursor instead); anything else goes in at the cursor. **Ctrl+Z** undoes it.
+- **Copy** puts it on the clipboard.
+- **Discard** throws it away.
+
+Answers can be wrong. Check anything you'll rely on, such as facts for an exam.
+
+### What gets sent
+
+Only when you click one of the actions, and only:
+
+- the text of the open note (including its properties) and its name
+- the selected text, for a rewrite or a question
+- what you typed in the box
+
+Other notes, linked notes and images are never sent. In **player view**, secret blocks are removed before sending, and notes marked `secret: true` can't be used at all. Switching to another note cancels a running answer.
+
+Anthropic receives the text to write the answer. How it handles that data is described in its [commercial terms](https://www.anthropic.com/legal/commercial-terms) and [privacy policy](https://www.anthropic.com/legal/privacy).
+
+### What it costs
+
+Anthropic bills the API key's account per request, by the amount of text read and written. Summarizing or rewriting a normal note costs about a cent or two; a very long note costs more, but a single request stays well under a dollar. Answers stop at a length limit (the panel says when an answer was cut off), and stopping an answer stops the charge too.
+
+You can see your usage, and set a spending limit, in the Anthropic Console.
+
 ## Your data
 
 | | Where vaults are stored |
@@ -349,6 +396,8 @@ Inside a vault folder:
 - `attachments/`: images you dropped into notes
 - `templates/`: your own note templates (optional)
 - `.vellum.json`: vault settings such as folder colors; the app never writes settings into your notes
+
+Next to the vault folders, `.ai-settings.json` remembers whether the AI assistant is on. Your API key is in `ai-key` in the app's data folder (`%APPDATA%\Vellum\`), encrypted so that only your Windows account can read it. It is never stored inside a vault, so sharing or exporting a vault never shares your key.
 
 The desktop app updates itself: it checks for a new version when it starts, downloads it in the background and installs it the next time you restart. Updating or uninstalling never touches your vaults.
 
