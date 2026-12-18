@@ -16,6 +16,41 @@
   margin: 18px 0 10px;
 }
 
+.backlinks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px -6px 10px 0;
+}
+
+.backlinks-head .pane-title {
+  margin-bottom: 0;
+}
+
+.backlinks-head .icon-btn,
+.backlinks.collapsed .icon-btn {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+/* Collapsed: a thin strip with the expand button and the mention count. */
+.backlinks.collapsed {
+  width: 36px;
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.backlinks-rail-count {
+  font: 500 10.5px var(--font-mono);
+  color: var(--text-3);
+}
+
 .backlink-list {
   display: flex;
   flex-direction: column;

@@ -48,6 +48,7 @@ type Modal =
 // Player view survives reloads — a DM mid-session shouldn't leak secrets
 // because the browser refreshed.
 const PLAYER_VIEW_KEY = 'vellum.playerView';
+const BACKLINKS_COLLAPSED_KEY = 'vellum.backlinksCollapsed';
 
 // Resizable columns. Widths persist so the layout is remembered per browser.
 const SIDEBAR_WIDTH_KEY = 'vellum.sidebarWidth';
@@ -86,11 +87,22 @@ export default function App() {
   const [backlinksWidth, setBacklinksWidth] = useState(() =>
     readPanelWidth(BACKLINKS_WIDTH_KEY, 264, BACKLINKS_MIN, BACKLINKS_MAX),
   );
+  const [backlinksCollapsed, setBacklinksCollapsed] = useState(
+    () => localStorage.getItem(BACKLINKS_COLLAPSED_KEY) === '1',
+  );
 
   const togglePlayerView = useCallback(() => {
     setPlayerView((current) => {
       const next = !current;
       localStorage.setItem(PLAYER_VIEW_KEY, next ? '1' : '0');
+      return next;
+    });
+  }, []);
+
+  const toggleBacklinksCollapsed = useCallback(() => {
+    setBacklinksCollapsed((current) => {
+      const next = !current;
+      localStorage.setItem(BACKLINKS_COLLAPSED_KEY, next ? '1' : '0');
       return next;
     });
   }, []);
@@ -524,20 +536,24 @@ export default function App() {
             onOverwrite={vault.overwrite}
           />
         </main>
-        <ResizeGutter
-          width={backlinksWidth}
-          direction={-1}
-          min={BACKLINKS_MIN}
-          max={BACKLINKS_MAX}
-          onResize={setBacklinksWidth}
-          onCommit={(w) => persistPanelWidth(BACKLINKS_WIDTH_KEY, w)}
-          label="Resize backlinks panel"
-        />
+        {!backlinksCollapsed && (
+          <ResizeGutter
+            width={backlinksWidth}
+            direction={-1}
+            min={BACKLINKS_MIN}
+            max={BACKLINKS_MAX}
+            onResize={setBacklinksWidth}
+            onCommit={(w) => persistPanelWidth(BACKLINKS_WIDTH_KEY, w)}
+            label="Resize backlinks panel"
+          />
+        )}
         <BacklinksPanel
           mode={viewKind === 'demo' ? 'demo' : viewKind === 'note' ? 'note' : 'idle'}
           backlinks={backlinkItems}
           onOpen={openNoteTab}
           width={backlinksWidth}
+          collapsed={backlinksCollapsed}
+          onToggleCollapsed={toggleBacklinksCollapsed}
         />
       </div>
 
