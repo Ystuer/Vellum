@@ -277,8 +277,11 @@ Tags start with a letter and may contain letters, numbers, `-`, `_` and `/`. Eve
 | `kael` | Notes whose name contains *kael* |
 | `#npc` | Notes with the tag #npc |
 | `?sunken archive` | Notes containing both words anywhere in their text |
+| `!photosynthesis` | The web: opens a Google search in your browser |
 
 **Ctrl+Shift+F** opens the switcher straight in full-text search. Each result shows the line where your words appear.
+
+A plain search also offers **Search the web for "…"** below the matching notes, so you don't have to remember the `!`. Vellum never contacts the internet itself: it only opens the search in your browser when you choose it, and everything else keeps working offline.
 
 ## Running a game
 
@@ -353,7 +356,7 @@ The desktop app updates itself: it checks for a new version when it starts, down
 
 | Shortcut | Action |
 | --- | --- |
-| Ctrl+P | Quick switcher: jump to a note, `#tag` or `?search` |
+| Ctrl+P | Quick switcher: jump to a note, `#tag`, `?search` or `!web search` |
 | Ctrl+Shift+F | Search inside notes |
 | Ctrl+N | New note |
 | Ctrl+D | Today's session note |
@@ -382,3 +385,4 @@ The desktop app updates itself: it checks for a new version when it starts, down
 | ` ```secret ` block | A DM-only box |
 | `secret: true` property | A note hidden in player view |
 | `{{name}}`, `{{date}}` in a template | The new note's name, today's date |
+| `!words` in the quick switcher | A Google search in your browser |

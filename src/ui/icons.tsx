@@ -121,6 +121,15 @@ export function ExportIcon({ size = 14 }: IconProps) {
   );
 }
 
+export function GlobeIcon({ size = 13 }: IconProps) {
+  return (
+    <svg {...base(size)} strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" />
+    </svg>
+  );
+}
+
 export function ChevronDownIcon({ size = 13 }: IconProps) {
   return (
     <svg {...base(size)} strokeLinejoin="round">

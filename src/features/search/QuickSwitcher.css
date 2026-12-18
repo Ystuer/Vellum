@@ -79,6 +79,11 @@
   text-overflow: ellipsis;
 }
 
+.switcher-row.web svg {
+  flex: none;
+  color: var(--text-3);
+}
+
 .switcher-empty {
   padding: 14px 12px;
   font-size: 12.5px;

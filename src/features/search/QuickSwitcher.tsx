@@ -2,7 +2,8 @@ import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'rea
 import type { TagInfo } from '../../../shared/types';
 import { searchVault } from '../../lib/api';
 import type { FlatNote } from '../../lib/vaultTree';
-import { SearchIcon } from '../../ui/icons';
+import { GlobeIcon, SearchIcon } from '../../ui/icons';
+import { openWebSearch, WEB_SEARCH_PREFIX, webSearchTerm } from './webSearch';
 
 interface QuickSwitcherProps {
   notes: FlatNote[];
@@ -76,6 +77,8 @@ export function QuickSwitcher({ notes, tags, initialQuery, onSelect, onClose }: 
   let results: Row[];
   if (isFullText) {
     results = contentRows;
+  } else if (needle.startsWith(WEB_SEARCH_PREFIX)) {
+    results = [];
   } else if (needle.startsWith('#')) {
     const tagNeedle = needle.slice(1);
     const tagged = new Set(
@@ -85,28 +88,42 @@ export function QuickSwitcher({ notes, tags, initialQuery, onSelect, onClose }: 
   } else {
     results = notes.filter((note) => note.name.toLowerCase().includes(needle));
   }
-  const highlightIndex = Math.min(highlighted, Math.max(results.length - 1, 0));
+  // The web-search row, when offered, comes after the matching notes.
+  const webTerm = webSearchTerm(query);
+  const rowCount = results.length + (webTerm === null ? 0 : 1);
+  const highlightIndex = Math.min(highlighted, Math.max(rowCount - 1, 0));
 
   const select = (path: string) => {
     onSelect(path);
     onClose();
   };
 
+  const searchWeb = (term: string) => {
+    openWebSearch(term);
+    onClose();
+  };
+
+  const activate = (index: number) => {
+    if (index < results.length) select(results[index].path);
+    else if (webTerm !== null) searchWeb(webTerm);
+  };
+
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setHighlighted(Math.min(highlightIndex + 1, results.length - 1));
+      setHighlighted(Math.min(highlightIndex + 1, rowCount - 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setHighlighted(Math.max(highlightIndex - 1, 0));
-    } else if (e.key === 'Enter' && results.length > 0) {
+    } else if (e.key === 'Enter' && rowCount > 0) {
       e.preventDefault();
-      select(results[highlightIndex].path);
+      activate(highlightIndex);
     }
   };
 
   const emptyMessage = () => {
     if (searchError !== null) return searchError;
+    if (needle.startsWith(WEB_SEARCH_PREFIX)) return 'Type after the ! to search the web with Google.';
     if (notes.length === 0) return 'The vault is empty. Press Ctrl+N to create a note.';
     if (isFullText) {
       return fullTextQuery === ''
@@ -123,7 +140,7 @@ export function QuickSwitcher({ notes, tags, initialQuery, onSelect, onClose }: 
           <SearchIcon size={14} />
           <input
             className="switcher-input"
-            placeholder="Jump to a note… (# searches tags, ? searches content)"
+            placeholder="Jump to a note… (# tags, ? note text, ! the web)"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -150,7 +167,24 @@ export function QuickSwitcher({ notes, tags, initialQuery, onSelect, onClose }: 
               )}
             </div>
           ))}
-          {results.length === 0 && <div className="switcher-empty">{emptyMessage()}</div>}
+          {results.length === 0 && !(webTerm !== null && needle.startsWith(WEB_SEARCH_PREFIX)) && (
+            <div className="switcher-empty">{emptyMessage()}</div>
+          )}
+          {webTerm !== null && (
+            <div
+              className={
+                highlightIndex === results.length ? 'switcher-row web active' : 'switcher-row web'
+              }
+              onClick={() => searchWeb(webTerm)}
+              onMouseMove={() => setHighlighted(results.length)}
+            >
+              <GlobeIcon />
+              <span className="name">Search the web for “{webTerm}”</span>
+              <span className="folder">
+                {navigator.onLine ? 'Google' : 'You appear to be offline'}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

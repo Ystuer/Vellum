@@ -11,7 +11,7 @@ Built with React + TypeScript, a small Node server (Hono) and Electron. Version 
 - **Plain files**: notes are `.md` files on disk; saving is automatic, and Vellum asks before overwriting a file that changed outside the app
 - **Multiple vaults**: separate campaigns or projects side by side, each in its own folder
 - **Linking**: `[[wikilinks]]`, a backlinks panel, and links that follow a note when it is renamed or moved
-- **Finding**: quick switcher, full-text search, `#tags` and a graph view of the whole vault
+- **Finding**: quick switcher, full-text search, `#tags`, a graph view of the whole vault, and a quick web search that opens in your browser
 - **Rich notes**: editable properties from frontmatter, clickable checkboxes, sortable editable tables, image drag & drop
 - **Templates**: ten built-in templates (character sheet, NPC, session log, quest, …) plus your own
 - **Game master tools**: secret blocks, a player view that hides them, and a shortcut to today's session note
