@@ -5,6 +5,7 @@ import { BacklinksPanel, type BacklinkItem } from '../features/notes/BacklinksPa
 import { ExportView } from '../features/export/ExportView';
 import { GraphView } from '../features/graph/GraphView';
 import { GuideView } from '../features/guide/GuideView';
+import { SettingsView } from '../features/settings/SettingsView';
 import {
   ConfirmDeleteModal,
   FolderDeleteModal,
@@ -31,6 +32,7 @@ type TabItem =
   | { kind: 'guide' }
   | { kind: 'graph' }
   | { kind: 'export' }
+  | { kind: 'settings' }
   | { kind: 'note'; path: string };
 
 const tabId = (tab: TabItem) => (tab.kind === 'note' ? `note:${tab.path}` : tab.kind);
@@ -186,7 +188,7 @@ export default function App() {
   );
 
   const openAuxTab = useCallback(
-    (kind: 'demo' | 'guide' | 'graph' | 'export') => {
+    (kind: 'demo' | 'guide' | 'graph' | 'export' | 'settings') => {
       setTabs((prev) => (prev.some((tab) => tab.kind === kind) ? prev : [...prev, { kind }]));
       activateTab({ kind });
     },
@@ -258,6 +260,7 @@ export default function App() {
     if (tab.kind === 'guide') return { id: 'guide', name: 'Guide' };
     if (tab.kind === 'graph') return { id: 'graph', name: 'Graph' };
     if (tab.kind === 'export') return { id: 'export', name: 'Import & export' };
+    if (tab.kind === 'settings') return { id: 'settings', name: 'Settings' };
     const meta = notes.find((note) => note.path === tab.path);
     return {
       id: tabId(tab),
@@ -465,6 +468,7 @@ export default function App() {
           onOpenGuide={() => openAuxTab('guide')}
           onOpenGraph={() => openAuxTab('graph')}
           onOpenExport={() => openAuxTab('export')}
+          onOpenSettings={() => openAuxTab('settings')}
           onAddExample={() => void addExampleNote()}
           onRenameNote={(path) => setModal({ kind: 'rename', path })}
           onDeleteNote={(path) => setModal({ kind: 'delete', path })}
@@ -513,6 +517,8 @@ export default function App() {
             <GraphView notes={notes} onOpenNote={openNoteTab} />
           ) : activeTab?.kind === 'export' ? (
             <ExportView notes={notes} wikilinks={wikilinks} onImported={() => void vault.refresh()} />
+          ) : activeTab?.kind === 'settings' ? (
+            <SettingsView />
           ) : activeTab?.kind === 'demo' ? (
             <>
               <div className="demo-banner">

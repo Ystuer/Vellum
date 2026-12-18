@@ -4,7 +4,17 @@
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
-import type { NoteContent, SaveResult, VaultInfo, VaultsInfo } from '../shared/types.ts';
+import type {
+  AiCheckResult,
+  AiSettingsInfo,
+  NoteContent,
+  SaveResult,
+  VaultInfo,
+  VaultsInfo,
+} from '../shared/types.ts';
+import { checkConnection, createAiClient, toAiError } from './ai/client.ts';
+import { parseApiKey, type AiKeyStore } from './ai/keyStore.ts';
+import { readAiSettings, writeAiSettings } from './ai/settings.ts';
 import { readAttachment, saveAttachment } from './attachments.ts';
 import { parseConfig, readConfig, writeConfig } from './config.ts';
 import { findBacklinks } from './backlinks.ts';
@@ -67,6 +77,14 @@ function optionalString(body: Record<string, unknown>, field: string): string | 
   return value;
 }
 
+function requireBoolean(body: Record<string, unknown>, field: string): boolean {
+  const value = body[field];
+  if (typeof value !== 'boolean') {
+    throw new VaultError(400, `Request body needs a true/false "${field}" field.`);
+  }
+  return value;
+}
+
 async function jsonBody(c: { req: { json: () => Promise<unknown> } }): Promise<Record<string, unknown>> {
   let body: unknown;
   try {
@@ -83,6 +101,8 @@ async function jsonBody(c: { req: { json: () => Promise<unknown> } }): Promise<R
 export interface AppOptions {
   /** Absolute path of the built UI (`dist/`). Omitted in dev, where Vite serves the UI. */
   staticDir?: string;
+  /** Where a pasted API key is kept (desktop app). Omitted in dev: see AiSettingsInfo.keyStorage. */
+  aiKeyStore?: AiKeyStore;
 }
 
 /** The API app (plus the built UI when `staticDir` is set). Call `initVaults()` first. */
@@ -227,6 +247,57 @@ export function createApp(options: AppOptions = {}): Hono {
       'content-type': contentType,
       'cache-control': 'no-cache',
     });
+  });
+
+  // AI assistant: opt-in. The key never appears in a response, and while the
+  // assistant is off no route here contacts Anthropic.
+
+  const aiSettingsInfo = async (): Promise<AiSettingsInfo> => ({
+    enabled: (await readAiSettings(getVaultsRoot())).enabled,
+    keyStorage: options.aiKeyStore === undefined ? 'environment' : 'app',
+    hasSavedKey: (await options.aiKeyStore?.read()) != null,
+  });
+
+  const requireKeyStore = (): AiKeyStore => {
+    if (options.aiKeyStore === undefined) {
+      throw new VaultError(
+        400,
+        'This server can’t store an API key. In `npm run dev`, set ANTHROPIC_API_KEY or run `ant auth login` instead.',
+      );
+    }
+    return options.aiKeyStore;
+  };
+
+  app.get('/api/ai/settings', async (c) => c.json(await aiSettingsInfo()));
+
+  app.put('/api/ai/settings', async (c) => {
+    const body = await jsonBody(c);
+    await writeAiSettings(getVaultsRoot(), { enabled: requireBoolean(body, 'enabled') });
+    return c.json(await aiSettingsInfo());
+  });
+
+  app.put('/api/ai/key', async (c) => {
+    const body = await jsonBody(c);
+    await requireKeyStore().write(parseApiKey(requireString(body, 'key')));
+    return c.json(await aiSettingsInfo());
+  });
+
+  app.delete('/api/ai/key', async (c) => {
+    await requireKeyStore().clear();
+    return c.json(await aiSettingsInfo());
+  });
+
+  app.post('/api/ai/check', async (c) => {
+    if (!(await readAiSettings(getVaultsRoot())).enabled) {
+      throw new VaultError(403, 'The AI assistant is turned off. Turn it on in Settings first.');
+    }
+    try {
+      const client = await createAiClient(options.aiKeyStore);
+      const result: AiCheckResult = { model: await checkConnection(client) };
+      return c.json(result);
+    } catch (err) {
+      throw toAiError(err);
+    }
   });
 
   if (options.staticDir !== undefined) {

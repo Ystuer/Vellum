@@ -1,6 +1,8 @@
 // Typed client for the vault file server (routes in server/app.ts).
 
 import type {
+  AiCheckResult,
+  AiSettingsInfo,
   ApiErrorBody,
   Backlink,
   GraphData,
@@ -100,6 +102,19 @@ export const fetchGraph = () => request<GraphData>('/api/graph');
 
 export const uploadAttachment = (name: string, dataBase64: string) =>
   request<{ fileName: string }>('/api/attachment', json({ name, dataBase64 }));
+
+export const fetchAiSettings = () => request<AiSettingsInfo>('/api/ai/settings');
+
+export const setAiEnabled = (enabled: boolean) =>
+  request<AiSettingsInfo>('/api/ai/settings', { ...json({ enabled }), method: 'PUT' });
+
+export const saveAiKey = (key: string) =>
+  request<AiSettingsInfo>('/api/ai/key', { ...json({ key }), method: 'PUT' });
+
+export const removeAiKey = () => request<AiSettingsInfo>('/api/ai/key', { method: 'DELETE' });
+
+export const checkAiConnection = () =>
+  request<AiCheckResult>('/api/ai/check', { method: 'POST' });
 
 export const fileToBase64 = (file: File) =>
   new Promise<string>((resolve, reject) => {

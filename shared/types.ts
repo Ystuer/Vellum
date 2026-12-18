@@ -109,3 +109,21 @@ export const isImageFileName = (name: string): boolean =>
 export interface ApiErrorBody {
   error: string;
 }
+
+// AI assistant settings as the UI sees them. The API key itself never leaves
+// the server: the UI only learns whether one is saved.
+export interface AiSettingsInfo {
+  enabled: boolean;
+  /**
+   * 'app': the desktop app stores a pasted key, encrypted.
+   * 'environment': no key storage (`npm run dev`); the server uses
+   * ANTHROPIC_API_KEY or an `ant auth login` sign-in from this computer.
+   */
+  keyStorage: 'app' | 'environment';
+  hasSavedKey: boolean;
+}
+
+export interface AiCheckResult {
+  /** Display name of the model the key can use, e.g. "Claude Opus 5.5". */
+  model: string;
+}

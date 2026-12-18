@@ -9,6 +9,7 @@ import {
   GraphIcon,
   PlusIcon,
   SearchIcon,
+  SettingsIcon,
 } from '../ui/icons';
 import { VaultSwitcher } from '../features/vaults/VaultSwitcher';
 
@@ -31,6 +32,7 @@ interface SidebarProps {
   onOpenGuide: () => void;
   onOpenGraph: () => void;
   onOpenExport: () => void;
+  onOpenSettings: () => void;
   onAddExample: () => void;
   onRenameNote: (path: string) => void;
   onDeleteNote: (path: string) => void;
@@ -187,6 +189,7 @@ export function Sidebar({
   onOpenGuide,
   onOpenGraph,
   onOpenExport,
+  onOpenSettings,
   onAddExample,
   onRenameNote,
   onDeleteNote,
@@ -233,6 +236,9 @@ export function Sidebar({
         </button>
         <button className="icon-btn" title="Open guide" onClick={onOpenGuide}>
           <BookIcon />
+        </button>
+        <button className="icon-btn" title="Settings" onClick={onOpenSettings}>
+          <SettingsIcon />
         </button>
         <span className="sidebar-actions-spacer" />
         <button className="icon-btn" title="New folder" onClick={() => onNewFolder('')}>

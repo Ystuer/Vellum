@@ -4,8 +4,9 @@
 
 import * as path from 'node:path';
 import { serve } from '@hono/node-server';
-import { app, BrowserWindow, dialog, shell } from 'electron';
+import { app, BrowserWindow, dialog, safeStorage, shell } from 'electron';
 import updater from 'electron-updater';
+import { encryptedFileKeyStore, type AiKeyStore } from '../server/ai/keyStore.ts';
 import { createApp } from '../server/app.ts';
 import { initVaults } from '../server/vaultRegistry.ts';
 
@@ -68,9 +69,26 @@ function checkForUpdates(): void {
   });
 }
 
+// The API key is encrypted with the OS account (DPAPI on Windows) and kept in
+// the user-data folder, outside every vault, so exporting or syncing a vault
+// never carries it. Without OS encryption (rare, some Linux setups) there is
+// no key store and the settings screen says to use ANTHROPIC_API_KEY.
+function createAiKeyStore(): AiKeyStore | undefined {
+  if (!safeStorage.isEncryptionAvailable()) return undefined;
+  return encryptedFileKeyStore(path.join(app.getPath('userData'), 'ai-key'), {
+    encrypt: (plainText) => safeStorage.encryptString(plainText),
+    decrypt: (encrypted) => safeStorage.decryptString(encrypted),
+  });
+}
+
 async function start(): Promise<void> {
   await initVaults(path.join(app.getPath('userData'), 'vaults'));
-  await listen(createApp({ staticDir: path.join(app.getAppPath(), 'dist') }).fetch);
+  await listen(
+    createApp({
+      staticDir: path.join(app.getAppPath(), 'dist'),
+      aiKeyStore: createAiKeyStore(),
+    }).fetch,
+  );
   createWindow();
   if (app.isPackaged) checkForUpdates();
 }

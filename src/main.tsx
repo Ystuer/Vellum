@@ -23,6 +23,7 @@ import './features/guide/GuideView.css'
 import './features/notes/TableBlockView.css'
 import './features/notes/PropertyPanel.css'
 import './features/graph/GraphView.css'
+import './features/settings/SettingsView.css'
 import './features/export/ExportView.css'
 import App from './app/App.tsx'
 
