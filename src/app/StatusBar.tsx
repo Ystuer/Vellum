@@ -1,3 +1,4 @@
+import { exampleBacklinks, exampleNotePath } from '../features/guide/exampleNote';
 import type { OpenNote } from '../lib/useVault';
 
 export type ViewKind = 'note' | 'demo' | 'guide' | 'graph' | 'export' | 'none';
@@ -14,10 +15,9 @@ export function StatusBar({ kind, note, backlinksCount, onReload, onOverwrite }:
   if (kind === 'demo') {
     return (
       <div className="statusbar">
-        <span>01 Characters/Kaelith Vane.md · example data</span>
+        <span>{exampleNotePath} · example, edits aren't saved</span>
         <span className="statusbar-spacer" />
-        <span>4 backlinks</span>
-        <span className="saved">saved</span>
+        <span>{exampleBacklinks.length} backlinks</span>
       </div>
     );
   }

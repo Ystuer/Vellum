@@ -227,7 +227,7 @@
   font-size: 13px;
 }
 
-/* Portrait drop slot: used by both the example sheet and a note's properties row. */
+/* Portrait drop slot beside a note's property card. */
 .portrait {
   width: 132px;
   height: 164px;

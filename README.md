@@ -72,7 +72,7 @@ flowchart TD
 | `server/` | API routes (`app.ts`), note and folder file operations with the path guard (`vault.ts`), and one module per concern: vault registry, search, backlinks, tags, graph, attachments, config |
 | `shared/` | Types shared by the server and the UI |
 | `src/app/` | The app shell: layout, tabs, keyboard shortcuts, sidebar, tab bar, status bar |
-| `src/features/` | One folder per feature (notes, search, graph, export, vaults, guide, templates, character sheet) with its components, logic and styles |
+| `src/features/` | One folder per feature (notes, search, graph, export, vaults, guide, templates) with its components, logic and styles |
 | `src/markdown/` | Markdown extensions: wikilinks, editable tables, frontmatter, checkboxes |
 | `src/lib/`, `src/ui/`, `src/styles/` | Shared code: API client, vault state and theme; icons; design tokens and shared CSS |
 | `docs/` | [PROJECT.md](docs/PROJECT.md) (vision, requirements, design guidelines) and design mockups |

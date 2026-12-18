@@ -74,8 +74,7 @@ body.resizing {
 }
 
 .demo-banner {
-  max-width: 780px;
-  margin: 20px auto -16px;
+  margin: 10px 16px 0;
   display: flex;
   align-items: center;
   gap: 12px;

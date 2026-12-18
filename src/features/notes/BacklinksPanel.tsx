@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { backlinks as demoBacklinks } from '../character-sheet/exampleSheetData';
+import { exampleBacklinks } from '../guide/exampleNote';
 import type { NodeColor } from '../../lib/vaultTree';
 import { ChevronLeftIcon, ChevronRightIcon } from '../../ui/icons';
 
@@ -14,7 +14,7 @@ export interface BacklinkItem {
 }
 
 interface BacklinksPanelProps {
-  // 'demo' keeps the mock cards for the example character sheet.
+  // 'demo' shows mock cards for the example tab's study note.
   mode: 'demo' | 'note' | 'idle';
   backlinks: BacklinkItem[];
   onOpen: (path: string) => void;
@@ -32,7 +32,7 @@ export function BacklinksPanel({
   collapsed,
   onToggleCollapsed,
 }: BacklinksPanelProps) {
-  const count = mode === 'note' ? backlinks.length : mode === 'demo' ? demoBacklinks.length : 0;
+  const count = mode === 'note' ? backlinks.length : mode === 'demo' ? exampleBacklinks.length : 0;
 
   if (collapsed) {
     return (
@@ -108,7 +108,7 @@ function panelBody(
   return (
     <>
       <div className="backlink-list">
-        {demoBacklinks.map((link) => (
+        {exampleBacklinks.map((link) => (
           <div key={link.note} className="backlink-card">
             <div className="backlink-title">
               <span className="dot" style={dotColor(link.color)} />
@@ -120,7 +120,7 @@ function panelBody(
       </div>
       <div className="pane-title unlinked">Unlinked mentions</div>
       <div className="empty-hint">
-        No unlinked mentions. Text matching "Kaelith Vane" in other notes will appear here.
+        No unlinked mentions. Text matching "Photosynthesis" in other notes will appear here.
       </div>
     </>
   );

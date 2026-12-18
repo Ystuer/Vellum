@@ -44,7 +44,7 @@ If a note changed on disk while it was open (say you edited it in another progra
 - Notes open in **tabs**. The left pane is the editor, the right pane the preview.
 - Drag the edge of the sidebar or the backlinks panel to resize it, or fold the backlinks panel away with the arrow in its header.
 - The **sun/moon icon** in the tab bar switches between dark and light theme.
-- The **example** tab shows a finished character sheet. Its *Add editable example note* button adds a study note on photosynthesis to your vault that uses every syntax in this guide, so you can see how each one is written.
+- The **example** tab holds a study note on photosynthesis that uses every syntax in this guide, so you can see how each one is written. Edit it freely there to try things out; the changes aren't saved. Its *Add editable example note* button adds it to your vault as a normal note.
 
 ## Writing
 

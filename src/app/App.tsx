@@ -18,11 +18,10 @@ import { Sidebar } from './Sidebar';
 import { StatusBar, type ViewKind } from './StatusBar';
 import { TabBar, type TabDesc } from './TabBar';
 import { NoteView } from '../features/notes/NoteView';
-import { CharacterSheet } from '../features/character-sheet/CharacterSheet';
 import { exampleNoteContent, exampleNotePath } from '../features/guide/exampleNote';
 import { applyTemplate, builtinTemplates } from '../features/templates/templates';
 import { useTheme } from '../lib/theme';
-import { useVault } from '../lib/useVault';
+import { useVault, type OpenNote } from '../lib/useVault';
 import { flattenNotes, resolveFolderColors, toNotePath, type NodeColor } from '../lib/vaultTree';
 
 // Tabs are lightweight references; only the active note is held in memory
@@ -78,6 +77,9 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [tabs, setTabs] = useState<TabItem[]>([{ kind: 'demo' }]);
   const [activeId, setActiveId] = useState<string | null>('demo');
+  // The example tab edits a scratch copy in memory; it reaches the vault only
+  // through "Add editable example note".
+  const [exampleDraft, setExampleDraft] = useState(exampleNoteContent);
   const [playerView, setPlayerView] = useState(
     () => localStorage.getItem(PLAYER_VIEW_KEY) === '1',
   );
@@ -252,7 +254,7 @@ export default function App() {
   }, [saveNow, openTodaysSession]);
 
   const tabDescs: TabDesc[] = tabs.map((tab) => {
-    if (tab.kind === 'demo') return { id: 'demo', name: 'Kaelith Vane', color: 'blue', badge: 'example' };
+    if (tab.kind === 'demo') return { id: 'demo', name: 'Photosynthesis', color: 'green', badge: 'example' };
     if (tab.kind === 'guide') return { id: 'guide', name: 'Guide' };
     if (tab.kind === 'graph') return { id: 'graph', name: 'Graph' };
     if (tab.kind === 'export') return { id: 'export', name: 'Import & export' };
@@ -428,14 +430,18 @@ export default function App() {
   const addExampleNote = useCallback(async () => {
     if (!exampleExists) {
       try {
-        await create(exampleNotePath, exampleNoteContent);
+        await create(exampleNotePath, exampleDraft);
       } catch {
         // Created moments ago elsewhere (409) or the server is down — opening
         // the tab shows the existing note or surfaces the error in the note view.
       }
     }
     openNoteTab(exampleNotePath);
-  }, [exampleExists, create, openNoteTab]);
+  }, [exampleExists, exampleDraft, create, openNoteTab]);
+  const exampleNote: OpenNote = useMemo(
+    () => ({ path: exampleNotePath, content: exampleDraft, mtimeMs: 0, saveState: 'saved' }),
+    [exampleDraft],
+  );
 
   return (
     <div className="app">
@@ -508,18 +514,23 @@ export default function App() {
           ) : activeTab?.kind === 'export' ? (
             <ExportView notes={notes} wikilinks={wikilinks} onImported={() => void vault.refresh()} />
           ) : activeTab?.kind === 'demo' ? (
-            <div className="note-scroll">
+            <>
               <div className="demo-banner">
                 <span>
-                  A design preview with mock data — the interactive sheet is where the app is
-                  headed.
+                  An example study note to try things out on. Edits here aren’t saved; add it to
+                  your vault to keep it.
                 </span>
                 <button className="ghost-btn" onClick={() => void addExampleNote()}>
-                  Add editable example note
+                  {exampleExists ? 'Open the example note' : 'Add editable example note'}
                 </button>
               </div>
-              <CharacterSheet />
-            </div>
+              <NoteView
+                note={exampleNote}
+                onChange={setExampleDraft}
+                wikilinks={wikilinks}
+                playerView={playerView}
+              />
+            </>
           ) : (
             <div className="editor-empty">
               <p>Nothing open.</p>
