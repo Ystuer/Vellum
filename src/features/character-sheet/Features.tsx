@@ -1,4 +1,4 @@
-import { features, type TrackerKey } from '../../content/exampleSheetData';
+import { features, type TrackerKey } from './exampleSheetData';
 import { Panel } from './Panel';
 import { UseToggle } from './toggles';
 

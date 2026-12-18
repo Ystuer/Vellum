@@ -1,29 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Backlink, TagInfo, VaultConfig } from '../shared/types';
-import * as api from './lib/api';
-import { BacklinksPanel, type BacklinkItem } from './components/BacklinksPanel';
-import { ExportView } from './components/ExportView';
-import { GraphView } from './components/GraphView';
-import { GuideView } from './components/GuideView';
+import type { Backlink, TagInfo, VaultConfig } from '../../shared/types';
+import * as api from '../lib/api';
+import { BacklinksPanel, type BacklinkItem } from '../features/notes/BacklinksPanel';
+import { ExportView } from '../features/export/ExportView';
+import { GraphView } from '../features/graph/GraphView';
+import { GuideView } from '../features/guide/GuideView';
 import {
   ConfirmDeleteModal,
   FolderDeleteModal,
   FolderNameModal,
   NoteNameModal,
-  VaultNameModal,
-} from './components/NoteModals';
-import { QuickSwitcher } from './components/QuickSwitcher';
-import { ResizeGutter } from './components/ResizeGutter';
-import { Sidebar } from './components/Sidebar';
-import { StatusBar, type ViewKind } from './components/StatusBar';
-import { TabBar, type TabDesc } from './components/TabBar';
-import { NoteView } from './components/editor/NoteView';
-import { CharacterSheet } from './components/sheet/CharacterSheet';
-import { exampleNoteContent, exampleNotePath } from './content/exampleSheetNote';
-import { applyTemplate, builtinTemplates } from './content/templates';
-import { useTheme } from './lib/theme';
-import { useVault } from './lib/useVault';
-import { flattenNotes, resolveFolderColors, toNotePath, type NodeColor } from './lib/vaultTree';
+} from '../features/notes/NoteModals';
+import { QuickSwitcher } from '../features/search/QuickSwitcher';
+import { VaultNameModal } from '../features/vaults/VaultNameModal';
+import { ResizeGutter } from './ResizeGutter';
+import { Sidebar } from './Sidebar';
+import { StatusBar, type ViewKind } from './StatusBar';
+import { TabBar, type TabDesc } from './TabBar';
+import { NoteView } from '../features/notes/NoteView';
+import { CharacterSheet } from '../features/character-sheet/CharacterSheet';
+import { exampleNoteContent, exampleNotePath } from '../features/character-sheet/exampleSheetNote';
+import { applyTemplate, builtinTemplates } from '../features/templates/templates';
+import { useTheme } from '../lib/theme';
+import { useVault } from '../lib/useVault';
+import { flattenNotes, resolveFolderColors, toNotePath, type NodeColor } from '../lib/vaultTree';
 
 // Tabs are lightweight references; only the active note is held in memory
 // (useVault flushes and reloads when the active tab changes).

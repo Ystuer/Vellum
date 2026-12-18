@@ -11,8 +11,8 @@ import {
   skillProficiencies,
   type AbilityName,
   type TrackerKey,
-} from '../../content/exampleSheetData';
-import { ImageSlot } from '../ImageSlot';
+} from './exampleSheetData';
+import { ImageSlot } from './ImageSlot';
 import { Attacks } from './Attacks';
 import { Features } from './Features';
 import { Inventory } from './Inventory';

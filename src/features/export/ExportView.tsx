@@ -6,12 +6,12 @@
 
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
-import * as api from '../lib/api';
-import { splitFrontmatter } from '../markdown/frontmatter';
-import { noteBaseName, uniqueNotePath, zipMemberName } from '../lib/importExport';
-import type { FlatNote } from '../lib/vaultTree';
-import { MarkdownPreview, type WikilinkHandlers } from './editor/MarkdownPreview';
-import { CloseIcon } from './icons';
+import * as api from '../../lib/api';
+import { splitFrontmatter } from '../../markdown/frontmatter';
+import { noteBaseName, uniqueNotePath, zipMemberName } from './importExport';
+import type { FlatNote } from '../../lib/vaultTree';
+import { MarkdownPreview, type WikilinkHandlers } from '../notes/MarkdownPreview';
+import { CloseIcon } from '../../ui/icons';
 
 interface ExportViewProps {
   notes: FlatNote[];

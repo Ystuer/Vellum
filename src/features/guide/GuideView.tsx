@@ -1,5 +1,5 @@
-import { guideMarkdown } from '../content/guide';
-import { MarkdownPreview, type WikilinkHandlers } from './editor/MarkdownPreview';
+import { guideMarkdown } from './guide';
+import { MarkdownPreview, type WikilinkHandlers } from '../notes/MarkdownPreview';
 
 /** The built-in guide tab: the guide markdown rendered read-only. */
 export function GuideView({ wikilinks }: { wikilinks: WikilinkHandlers }) {

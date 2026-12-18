@@ -1,4 +1,4 @@
-import type { TrackerKey } from '../../content/exampleSheetData';
+import type { TrackerKey } from './exampleSheetData';
 import { Panel } from './Panel';
 import { CircleToggle, SlotBox } from './toggles';
 

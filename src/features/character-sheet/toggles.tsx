@@ -1,4 +1,4 @@
-import { CheckIcon } from '../icons';
+import { CheckIcon } from '../../ui/icons';
 
 interface ToggleProps {
   used: boolean;

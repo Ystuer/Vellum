@@ -1,8 +1,8 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import type { TagInfo } from '../../shared/types';
-import { searchVault } from '../lib/api';
-import type { FlatNote } from '../lib/vaultTree';
-import { SearchIcon } from './icons';
+import type { TagInfo } from '../../../shared/types';
+import { searchVault } from '../../lib/api';
+import type { FlatNote } from '../../lib/vaultTree';
+import { SearchIcon } from '../../ui/icons';
 
 interface QuickSwitcherProps {
   notes: FlatNote[];

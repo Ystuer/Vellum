@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
 import type { Properties } from '../../markdown/frontmatter';
-import { CloseIcon } from '../icons';
+import { CloseIcon } from '../../ui/icons';
 
 interface PropertyPanelProps {
   /** Parsed frontmatter; null when the YAML couldn't be read. */

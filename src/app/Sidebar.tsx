@@ -9,8 +9,8 @@ import {
   GraphIcon,
   PlusIcon,
   SearchIcon,
-} from './icons';
-import { VaultSwitcher } from './VaultSwitcher';
+} from '../ui/icons';
+import { VaultSwitcher } from '../features/vaults/VaultSwitcher';
 
 interface SidebarProps {
   vaultName: string;

@@ -7,7 +7,7 @@ import {
   type ColumnType,
   type TableBlock,
 } from '../../markdown/tableBlock';
-import { CloseIcon, PlusIcon } from '../icons';
+import { CloseIcon, PlusIcon } from '../../ui/icons';
 
 interface TableBlockViewProps {
   source: string;
