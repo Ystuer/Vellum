@@ -127,3 +127,26 @@ export interface AiCheckResult {
   /** Display name of the model the key can use, e.g. "Claude Opus 5.5". */
   model: string;
 }
+
+export const AI_ACTIONS = ['summarize', 'rewrite', 'ask'] as const;
+export type AiAction = (typeof AI_ACTIONS)[number];
+
+// POST /api/ai/run body.
+export interface AiRunRequest {
+  action: AiAction;
+  /** Note name, shown to the model for context ("Photosynthesis"). */
+  noteName: string;
+  /** The note as the user sees it; in player view the UI leaves out secret blocks. */
+  note: string;
+  /** Selected text in the editor; required for 'rewrite'. */
+  selection?: string;
+  /** The user's own request; required for 'ask'. */
+  instruction?: string;
+}
+
+// POST /api/ai/run answers with server-sent events, one of these per event:
+// 'text' pieces to append, then exactly one 'done' or 'error' at the end.
+export type AiStreamEvent =
+  | { type: 'text'; text: string }
+  | { type: 'done'; /** Cut off at the length limit. */ truncated: boolean }
+  | { type: 'error'; message: string };

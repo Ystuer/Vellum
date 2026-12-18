@@ -3,17 +3,20 @@
 
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
+import { streamSSE, type SSEStreamingApi } from 'hono/streaming';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type {
   AiCheckResult,
   AiSettingsInfo,
+  AiStreamEvent,
   NoteContent,
   SaveResult,
   VaultInfo,
   VaultsInfo,
 } from '../shared/types.ts';
-import { checkConnection, createAiClient, toAiError } from './ai/client.ts';
+import { checkConnection, createAiClient, streamAnswer, toAiError } from './ai/client.ts';
 import { parseApiKey, type AiKeyStore } from './ai/keyStore.ts';
+import { buildPrompt, parseAiRunRequest } from './ai/prompt.ts';
 import { readAiSettings, writeAiSettings } from './ai/settings.ts';
 import { readAttachment, saveAttachment } from './attachments.ts';
 import { parseConfig, readConfig, writeConfig } from './config.ts';
@@ -83,6 +86,20 @@ function requireBoolean(body: Record<string, unknown>, field: string): boolean {
     throw new VaultError(400, `Request body needs a true/false "${field}" field.`);
   }
   return value;
+}
+
+const sendAiEvent = (stream: SSEStreamingApi, event: AiStreamEvent) =>
+  stream.writeSSE({ event: event.type, data: JSON.stringify(event) });
+
+// Once an answer is streaming the HTTP status is already sent, so failures
+// travel as an 'error' event instead; non-SDK errors are bugs, logged here.
+function streamErrorMessage(err: unknown): string {
+  try {
+    return toAiError(err).message;
+  } catch {
+    console.error(err);
+    return 'Unexpected server error while answering. See the server log.';
+  }
 }
 
 async function jsonBody(c: { req: { json: () => Promise<unknown> } }): Promise<Record<string, unknown>> {
@@ -287,10 +304,14 @@ export function createApp(options: AppOptions = {}): Hono {
     return c.json(await aiSettingsInfo());
   });
 
-  app.post('/api/ai/check', async (c) => {
+  const requireAiEnabled = async () => {
     if (!(await readAiSettings(getVaultsRoot())).enabled) {
       throw new VaultError(403, 'The AI assistant is turned off. Turn it on in Settings first.');
     }
+  };
+
+  app.post('/api/ai/check', async (c) => {
+    await requireAiEnabled();
     try {
       const client = await createAiClient(options.aiKeyStore);
       const result: AiCheckResult = { model: await checkConnection(client) };
@@ -298,6 +319,44 @@ export function createApp(options: AppOptions = {}): Hono {
     } catch (err) {
       throw toAiError(err);
     }
+  });
+
+  // Validation and setup errors are ordinary JSON error responses; after that
+  // the answer streams as server-sent events (AiStreamEvent).
+  app.post('/api/ai/run', async (c) => {
+    await requireAiEnabled();
+    const prompt = buildPrompt(parseAiRunRequest(await jsonBody(c)));
+    let client;
+    try {
+      client = await createAiClient(options.aiKeyStore);
+    } catch (err) {
+      throw toAiError(err);
+    }
+
+    return streamSSE(c, async (stream) => {
+      const answer = streamAnswer(client, prompt);
+      // The user cancelled or closed the app: stop generating, stop paying.
+      stream.onAbort(() => answer.abort());
+      try {
+        for await (const event of answer) {
+          if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+            await sendAiEvent(stream, { type: 'text', text: event.delta.text });
+          }
+        }
+        const final = await answer.finalMessage();
+        if (final.stop_reason === 'refusal') {
+          await sendAiEvent(stream, {
+            type: 'error',
+            message: 'Claude declined to help with this request. Try rewording it.',
+          });
+          return;
+        }
+        await sendAiEvent(stream, { type: 'done', truncated: final.stop_reason === 'max_tokens' });
+      } catch (err) {
+        if (stream.aborted) return;
+        await sendAiEvent(stream, { type: 'error', message: streamErrorMessage(err) });
+      }
+    });
   });
 
   if (options.staticDir !== undefined) {

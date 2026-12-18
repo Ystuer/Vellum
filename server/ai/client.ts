@@ -4,6 +4,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { VaultError } from '../vault.ts';
 import type { AiKeyStore } from './keyStore.ts';
+import type { AiPrompt } from './prompt.ts';
 
 export const AI_MODEL = 'claude-opus-5-5';
 
@@ -28,6 +29,27 @@ export async function checkConnection(client: Anthropic): Promise<string> {
   // A settings check should answer quickly, not sit through retries.
   const model = await client.models.retrieve(AI_MODEL, null, { timeout: 15_000, maxRetries: 0 });
   return model.display_name;
+}
+
+/**
+ * Ask Claude and stream the answer. Settings, and why:
+ * - effort 'low': summaries and rewrites don't need deep reasoning, and lower
+ *   effort answers sooner and costs less; raise it if answers feel shallow.
+ * - max_tokens 16,000: far more than a note-sized answer needs, but a ceiling
+ *   on what one runaway request can cost.
+ * - fallbacks 'default': if a safety check declines the request, the API
+ *   retries it on a suitable backup model within the same stream.
+ */
+export function streamAnswer(client: Anthropic, prompt: AiPrompt) {
+  return client.beta.messages.stream({
+    model: AI_MODEL,
+    max_tokens: 16_000,
+    output_config: { effort: 'low' },
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    system: prompt.system,
+    messages: [{ role: 'user', content: prompt.user }],
+  });
 }
 
 /**
