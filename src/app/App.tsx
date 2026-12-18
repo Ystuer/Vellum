@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Backlink, TagInfo, VaultConfig } from '../../shared/types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AiSettingsInfo, Backlink, TagInfo, VaultConfig } from '../../shared/types';
 import * as api from '../lib/api';
+import { AssistantPanel, type AssistantNote } from '../features/ai/AssistantPanel';
 import { BacklinksPanel, type BacklinkItem } from '../features/notes/BacklinksPanel';
 import { ExportView } from '../features/export/ExportView';
 import { GraphView } from '../features/graph/GraphView';
@@ -18,9 +19,12 @@ import { ResizeGutter } from './ResizeGutter';
 import { Sidebar } from './Sidebar';
 import { StatusBar, type ViewKind } from './StatusBar';
 import { TabBar, type TabDesc } from './TabBar';
+import type { EditorHandle } from '../features/notes/MarkdownEditor';
 import { NoteView } from '../features/notes/NoteView';
 import { exampleNoteContent, exampleNotePath } from '../features/guide/exampleNote';
 import { applyTemplate, builtinTemplates } from '../features/templates/templates';
+import { parseProperties, splitFrontmatter } from '../markdown/frontmatter';
+import { stripSecrets } from '../markdown/stripSecrets';
 import { useTheme } from '../lib/theme';
 import { useVault, type OpenNote } from '../lib/useVault';
 import { flattenNotes, resolveFolderColors, toNotePath, type NodeColor } from '../lib/vaultTree';
@@ -50,6 +54,7 @@ type Modal =
 // because the browser refreshed.
 const PLAYER_VIEW_KEY = 'vellum.playerView';
 const BACKLINKS_COLLAPSED_KEY = 'vellum.backlinksCollapsed';
+const SIDE_PANEL_TAB_KEY = 'vellum.sidePanelTab';
 
 // Resizable columns. Widths persist so the layout is remembered per browser.
 const SIDEBAR_WIDTH_KEY = 'vellum.sidebarWidth';
@@ -94,6 +99,14 @@ export default function App() {
   const [backlinksCollapsed, setBacklinksCollapsed] = useState(
     () => localStorage.getItem(BACKLINKS_COLLAPSED_KEY) === '1',
   );
+  const [sidePanelTab, setSidePanelTab] = useState<'mentions' | 'assistant'>(() =>
+    localStorage.getItem(SIDE_PANEL_TAB_KEY) === 'assistant' ? 'assistant' : 'mentions',
+  );
+  // The assistant tab exists only while the user has turned AI on in Settings.
+  const [aiEnabled, setAiEnabled] = useState(false);
+  // The open editor, for the assistant to read the selection and insert answers.
+  const editorRef = useRef<EditorHandle | null>(null);
+  const [hasSelection, setHasSelection] = useState(false);
 
   const togglePlayerView = useCallback(() => {
     setPlayerView((current) => {
@@ -102,6 +115,22 @@ export default function App() {
       return next;
     });
   }, []);
+
+  const selectSidePanelTab = useCallback((tab: 'mentions' | 'assistant') => {
+    setSidePanelTab(tab);
+    localStorage.setItem(SIDE_PANEL_TAB_KEY, tab);
+  }, []);
+
+  const onAiSettingsChange = useCallback((info: AiSettingsInfo) => {
+    setAiEnabled(info.enabled);
+  }, []);
+
+  useEffect(() => {
+    api.fetchAiSettings().then(onAiSettingsChange, (err: unknown) => {
+      // The assistant simply stays hidden; Settings shows the same error.
+      console.error('AI settings fetch failed', err);
+    });
+  }, [onAiSettingsChange]);
 
   const toggleBacklinksCollapsed = useCallback(() => {
     setBacklinksCollapsed((current) => {
@@ -446,6 +475,32 @@ export default function App() {
     [exampleDraft],
   );
 
+  // What the assistant works on: the open note or the example draft. In
+  // player view secret blocks are cut out first, and secret notes are off limits.
+  const assistantSource =
+    activeTab?.kind === 'note' && vault.open?.path === activeTab.path
+      ? { path: vault.open.path, content: vault.open.content }
+      : activeTab?.kind === 'demo'
+        ? { path: exampleNotePath, content: exampleDraft }
+        : null;
+  const assistantPath = assistantSource?.path ?? null;
+  const assistantContent = assistantSource?.content ?? '';
+  const assistantNote: AssistantNote | null = useMemo(() => {
+    if (assistantPath === null) return null;
+    return {
+      name: assistantPath.replace(/\.md$/, '').split('/').pop() ?? assistantPath,
+      content: playerView ? stripSecrets(assistantContent) : assistantContent,
+    };
+  }, [assistantPath, assistantContent, playerView]);
+  const assistantBlocked = useMemo(() => {
+    if (!playerView) return null;
+    const { raw } = splitFrontmatter(assistantContent);
+    const props = raw === null ? null : parseProperties(raw);
+    return props !== null && props.secret === true
+      ? 'This note is hidden in player view, so the assistant can’t use it.'
+      : null;
+  }, [assistantContent, playerView]);
+
   return (
     <div className="app">
       <div className="app-main">
@@ -507,6 +562,8 @@ export default function App() {
                 onChange={vault.edit}
                 wikilinks={wikilinks}
                 playerView={playerView}
+                editorRef={editorRef}
+                onSelectionChange={setHasSelection}
               />
             ) : (
               <div className="note-loading" />
@@ -518,7 +575,7 @@ export default function App() {
           ) : activeTab?.kind === 'export' ? (
             <ExportView notes={notes} wikilinks={wikilinks} onImported={() => void vault.refresh()} />
           ) : activeTab?.kind === 'settings' ? (
-            <SettingsView />
+            <SettingsView onAiSettingsChange={onAiSettingsChange} />
           ) : activeTab?.kind === 'demo' ? (
             <>
               <div className="demo-banner">
@@ -535,6 +592,8 @@ export default function App() {
                 onChange={setExampleDraft}
                 wikilinks={wikilinks}
                 playerView={playerView}
+                editorRef={editorRef}
+                onSelectionChange={setHasSelection}
               />
             </>
           ) : (
@@ -571,6 +630,22 @@ export default function App() {
           width={backlinksWidth}
           collapsed={backlinksCollapsed}
           onToggleCollapsed={toggleBacklinksCollapsed}
+          tab={sidePanelTab}
+          onSelectTab={selectSidePanelTab}
+          assistant={
+            aiEnabled ? (
+              <AssistantPanel
+                // A new note or view starts fresh and cancels any running answer.
+                key={`${assistantPath ?? ''}:${playerView ? 'player' : 'dm'}`}
+                note={assistantNote}
+                blockedReason={assistantBlocked}
+                editorRef={editorRef}
+                canInsert={!playerView}
+                hasSelection={hasSelection}
+                wikilinks={wikilinks}
+              />
+            ) : undefined
+          }
         />
       </div>
 

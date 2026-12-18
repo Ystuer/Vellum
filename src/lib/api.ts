@@ -2,7 +2,9 @@
 
 import type {
   AiCheckResult,
+  AiRunRequest,
   AiSettingsInfo,
+  AiStreamEvent,
   ApiErrorBody,
   Backlink,
   GraphData,
@@ -14,6 +16,7 @@ import type {
   VaultInfo,
   VaultsInfo,
 } from '../../shared/types';
+import { createSseParser } from './sse';
 
 export class ApiError extends Error {
   status: number;
@@ -24,13 +27,14 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
+async function send(url: string, init?: RequestInit): Promise<Response> {
   let res: Response;
   try {
     // The custom header marks requests as coming from the app; cross-site
     // pages can't add it without a CORS preflight the server never grants.
     res = await fetch(url, { ...init, headers: { 'x-vault-app': '1', ...init?.headers } });
-  } catch {
+  } catch (err) {
+    if (init?.signal?.aborted === true) throw err;
     throw new ApiError(0, 'Can’t reach the vault server. Start the app with `npm run dev`.');
   }
   if (!res.ok) {
@@ -42,7 +46,11 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     }
     throw new ApiError(res.status, message);
   }
-  return (await res.json()) as T;
+  return res;
+}
+
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  return (await (await send(url, init)).json()) as T;
 }
 
 const json = (body: unknown): RequestInit => ({
@@ -115,6 +123,39 @@ export const removeAiKey = () => request<AiSettingsInfo>('/api/ai/key', { method
 
 export const checkAiConnection = () =>
   request<AiCheckResult>('/api/ai/check', { method: 'POST' });
+
+/**
+ * Ask the assistant; `onEvent` gets the answer as it streams. Resolves after
+ * the final 'done' or 'error' event. Problems found before streaming starts
+ * (assistant off, invalid request) reject with an ApiError instead. Aborting
+ * `signal` cancels the request, which also stops generation on the server.
+ */
+export async function runAi(
+  body: AiRunRequest,
+  onEvent: (event: AiStreamEvent) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  const res = await send('/api/ai/run', { ...json(body), signal });
+  if (res.body === null) throw new ApiError(res.status, 'The assistant sent an empty response.');
+
+  let finished = false;
+  const push = createSseParser((data) => {
+    const event = JSON.parse(data) as AiStreamEvent;
+    if (event.type !== 'text') finished = true;
+    onEvent(event);
+  });
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    push(value);
+  }
+  // The server always ends with done or error; anything else means the
+  // connection was cut (server stopped, sleep, proxy timeout).
+  if (!finished) {
+    onEvent({ type: 'error', message: 'The answer stopped unexpectedly. Try again.' });
+  }
+}
 
 export const fileToBase64 = (file: File) =>
   new Promise<string>((resolve, reject) => {

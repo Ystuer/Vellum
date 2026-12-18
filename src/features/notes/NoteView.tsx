@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, type RefObject } from 'react';
 import * as api from '../../lib/api';
 import {
   parseProperties,
@@ -7,7 +7,7 @@ import {
   type Properties,
 } from '../../markdown/frontmatter';
 import type { OpenNote } from '../../lib/useVault';
-import { MarkdownEditor } from './MarkdownEditor';
+import { MarkdownEditor, type EditorHandle } from './MarkdownEditor';
 import { MarkdownPreview, type WikilinkHandlers } from './MarkdownPreview';
 import { PortraitSlot } from './PortraitSlot';
 import { PropertyPanel } from './PropertyPanel';
@@ -18,10 +18,20 @@ interface NoteViewProps {
   wikilinks: WikilinkHandlers;
   /** Player view: reading pane only, ```secret blocks and secret notes hidden. */
   playerView: boolean;
+  /** Lets the assistant panel read the selection and insert answers. */
+  editorRef?: RefObject<EditorHandle | null>;
+  onSelectionChange?: (hasSelection: boolean) => void;
 }
 
 /** Split pane: raw markdown on the left, properties + rendered preview right. */
-export function NoteView({ note, onChange, wikilinks, playerView }: NoteViewProps) {
+export function NoteView({
+  note,
+  onChange,
+  wikilinks,
+  playerView,
+  editorRef,
+  onSelectionChange,
+}: NoteViewProps) {
   const onDropImages = useCallback(async (files: File[]) => {
     const snippets: string[] = [];
     for (const file of files) {
@@ -100,6 +110,8 @@ export function NoteView({ note, onChange, wikilinks, playerView }: NoteViewProp
             value={note.content}
             onChange={onChange}
             onDropImages={onDropImages}
+            handleRef={editorRef}
+            onSelectionChange={onSelectionChange}
           />
         </div>
       )}

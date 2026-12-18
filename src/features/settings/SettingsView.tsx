@@ -1,7 +1,12 @@
+import type { AiSettingsInfo } from '../../../shared/types';
 import { AiSettings } from '../ai/AiSettings';
 
+interface SettingsViewProps {
+  onAiSettingsChange: (info: AiSettingsInfo) => void;
+}
+
 /** App-wide settings, stored on this computer rather than in a vault. */
-export function SettingsView() {
+export function SettingsView({ onAiSettingsChange }: SettingsViewProps) {
   return (
     <div className="settings-view">
       <h1 className="settings-title">Settings</h1>
@@ -9,7 +14,7 @@ export function SettingsView() {
 
       <section className="settings-section">
         <h2>AI assistant</h2>
-        <AiSettings />
+        <AiSettings onChange={onAiSettingsChange} />
       </section>
     </div>
   );

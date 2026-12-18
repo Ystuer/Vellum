@@ -1,0 +1,111 @@
+.assistant {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.assistant-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.assistant-actions .ghost-btn {
+  text-align: left;
+  white-space: normal;
+}
+
+.assistant-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.assistant-input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-base);
+  color: var(--text-1);
+  font: 12.5px/1.45 var(--font-ui);
+}
+
+.assistant-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.assistant-answer {
+  padding: 10px 11px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+}
+
+.assistant-answer .preview {
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.assistant-answer .assistant-answer-head + .preview {
+  margin-top: 8px;
+}
+
+.assistant-answer-head,
+.assistant-answer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.assistant-answer-head {
+  justify-content: space-between;
+}
+
+.assistant-answer-actions {
+  margin-top: 10px;
+}
+
+.assistant-error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--c-rose);
+  border-radius: 6px;
+  color: var(--c-rose);
+  background: color-mix(in srgb, var(--c-rose) 8%, transparent);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.assistant-note {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-3);
+  line-height: 1.45;
+}
+
+/* Right-panel tabs: Linked mentions | Assistant (only while AI is on). */
+.panel-tabs {
+  display: flex;
+  gap: 12px;
+}
+
+.panel-tab {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.panel-tab:hover,
+.panel-tab.active {
+  color: var(--text-1);
+}

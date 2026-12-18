@@ -22,6 +22,10 @@ interface BacklinksPanelProps {
   /** Collapsed to a thin strip, giving the space to the editor. */
   collapsed: boolean;
   onToggleCollapsed: () => void;
+  /** The assistant tab's content; absent (AI off) shows linked mentions only. */
+  assistant?: ReactNode;
+  tab: 'mentions' | 'assistant';
+  onSelectTab: (tab: 'mentions' | 'assistant') => void;
 }
 
 export function BacklinksPanel({
@@ -31,6 +35,9 @@ export function BacklinksPanel({
   width,
   collapsed,
   onToggleCollapsed,
+  assistant,
+  tab,
+  onSelectTab,
 }: BacklinksPanelProps) {
   const count = mode === 'note' ? backlinks.length : mode === 'demo' ? exampleBacklinks.length : 0;
 
@@ -39,8 +46,8 @@ export function BacklinksPanel({
       <aside className="backlinks collapsed">
         <button
           className="icon-btn"
-          title="Show linked mentions"
-          aria-label="Show linked mentions"
+          title="Show side panel"
+          aria-label="Show side panel"
           onClick={onToggleCollapsed}
         >
           <ChevronLeftIcon />
@@ -54,20 +61,46 @@ export function BacklinksPanel({
     );
   }
 
+  const mentionsTitle = `Linked mentions${count > 0 ? ` · ${count}` : ''}`;
+  const showAssistant = assistant !== undefined && tab === 'assistant';
+
   return (
     <aside className="backlinks" style={{ width }}>
       <div className="backlinks-head">
-        <div className="pane-title">Linked mentions{count > 0 ? ` · ${count}` : ''}</div>
+        {assistant === undefined ? (
+          <div className="pane-title">{mentionsTitle}</div>
+        ) : (
+          <div className="panel-tabs" role="tablist">
+            <button
+              role="tab"
+              aria-selected={!showAssistant}
+              className={`pane-title panel-tab${showAssistant ? '' : ' active'}`}
+              onClick={() => onSelectTab('mentions')}
+            >
+              {mentionsTitle}
+            </button>
+            <button
+              role="tab"
+              aria-selected={showAssistant}
+              className={`pane-title panel-tab${showAssistant ? ' active' : ''}`}
+              onClick={() => onSelectTab('assistant')}
+            >
+              Assistant
+            </button>
+          </div>
+        )}
         <button
           className="icon-btn"
-          title="Hide linked mentions"
-          aria-label="Hide linked mentions"
+          title="Hide side panel"
+          aria-label="Hide side panel"
           onClick={onToggleCollapsed}
         >
           <ChevronRightIcon />
         </button>
       </div>
-      {panelBody(mode, backlinks, onOpen)}
+      {/* Hidden rather than unmounted, so a streaming answer survives a tab switch. */}
+      {assistant !== undefined && <div hidden={!showAssistant}>{assistant}</div>}
+      {!showAssistant && panelBody(mode, backlinks, onOpen)}
     </aside>
   );
 }

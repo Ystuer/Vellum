@@ -10,16 +10,25 @@ type Status =
 
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
+interface AiSettingsProps {
+  /** Told about every settings change, so the assistant tab can appear or go. */
+  onChange: (info: AiSettingsInfo) => void;
+}
+
 /** Opt-in switch, API key and connection check for the AI assistant. */
-export function AiSettings() {
-  const [info, setInfo] = useState<AiSettingsInfo | null>(null);
+export function AiSettings({ onChange }: AiSettingsProps) {
+  const [info, setInfoState] = useState<AiSettingsInfo | null>(null);
+  const setInfo = (next: AiSettingsInfo) => {
+    setInfoState(next);
+    onChange(next);
+  };
   const [loadError, setLoadError] = useState<string | null>(null);
   const [keyDraft, setKeyDraft] = useState('');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const busy = status.kind === 'busy';
 
   useEffect(() => {
-    api.fetchAiSettings().then(setInfo, (err: unknown) => setLoadError(errorText(err)));
+    api.fetchAiSettings().then(setInfoState, (err: unknown) => setLoadError(errorText(err)));
   }, []);
 
   // Every change goes through the server, which answers with the new state.
